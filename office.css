@@ -1,0 +1,32 @@
+.office {
+  margin: 16px 0;
+}
+.office details {
+  padding: 14px 0;
+  border-bottom: 1px solid #34516b;
+}
+.office summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.office select {
+  background: #13263d;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  max-width: 100%;
+  margin: 6px;
+}
+.office label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.office details div {
+  padding: 7px;
+  font-size: 14px;
+}
+.office details div:nth-child(even) {
+  background: #192e44;
+}

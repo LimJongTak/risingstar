@@ -8,6 +8,7 @@ import {
   createUserWithEmailAndPassword,
 } from "firebase/auth";
 import {
+  getDoc,
   getFirestore,
   connectFirestoreEmulator,
   doc,
@@ -91,3 +92,11 @@ export const bulletin = httpsCallable<
     mail: { id: string; amount: number; title: string; until: number } | null;
   }
 >(functions, "bulletin");
+
+export async function season(year: number) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw Error("로그인 필요");
+  return (
+    await getDoc(doc(db, "saves", uid, "seasons", String(year)))
+  ).data() as import("./functions/front").Archive | undefined;
+}

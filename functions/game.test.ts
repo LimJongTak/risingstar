@@ -217,3 +217,41 @@ test("KST reset and expired mail", () => {
     award("mail", midnight, { amount: 1, id: "e", until: midnight }),
   );
 });
+
+import { archive, bonuses, quote } from "./front";
+import { career } from "./career";
+test("card identity and team color", () => {
+  let n: Save = { ...structuredClone(s), club: career() };
+  const cards = n.players
+    .slice(0, 3)
+    .map((p) => `2027 MVP · ${teams[0]} ${p.name}`);
+  cards.forEach((k) => (n.club!.cards[k] = 1));
+  assert.throws(() => play(n, "equip", 8, 0));
+  for (let i = 0; i < 3; i++)
+    n = play(n, "equip", i, [...cards].sort().indexOf(cards[i]));
+  assert.equal(bonuses(n, teams)[0], 4);
+  assert.equal(bonuses(n, teams)[8], 1);
+  assert.equal(bonuses(play(n, "equip", 0, -1), teams)[8], 0);
+});
+test("bundle identities and limits", () => {
+  const a = { ...s, funds: 50000 };
+  const clubs = allTeams(a);
+  const j = teams.findIndex((_, i) => i > 0 && quote(a, clubs, i, 3).accepted);
+  const n = play(a, "bundle", 3, j);
+  assert.equal(n.players[0].name, clubs[j].players[0].name);
+  assert.equal(allTeams(n)[j].players[1].name, s.players[1].name);
+  assert.throws(() => play(a, "bundle", 15, j));
+  assert.throws(() => play(play(n, "season", 1), "bundle", 3, j));
+  assert.throws(() => play({ ...a, funds: 0 }, "bundle", 3, j));
+});
+test("archive 170 player records", () => {
+  let n: Save = structuredClone(s);
+  assert.throws(() => archive(n, allTeams(n)));
+  while ((n.league?.round ?? 0) < 144) n = play(n, "season", 7);
+  n = play(n, "post");
+  const frozen = archive(n, allTeams(n));
+  const next = play(n, "next");
+  assert.equal(next.club!.year, 2028);
+  assert.equal(frozen.teams.flatMap((c) => c.players).length, 170);
+  assert.equal(frozen.teams[0].bat[0].ab, n.league!.clubs[0].bat[0].ab);
+});

@@ -1,3 +1,5 @@
+import { archive } from "./front";
+import { rosters } from "./game";
 import { defaults } from "./live";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
@@ -55,6 +57,11 @@ export const manageClub = onCall(
           next.master = rows;
           seedRoster(next, rows);
         }
+        if (old && req.data.type === "next")
+          tx.set(
+            ref.collection("seasons").doc(String(old.club!.year)),
+            archive(old, rosters(old)),
+          );
         tx.set(ref, next);
         tx.set(db.collection("activity").doc(ref.id), { last: Date.now() });
       } catch (err) {

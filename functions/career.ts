@@ -22,9 +22,11 @@ export const market = [
   "박치국",
 ];
 export const slots = [5, 2, 14, 15, 0, 7, 14];
+import { bonuses, quote } from "./front";
 export function career() {
   return {
     year: 2027,
+    equipped: {} as Record<number, string>,
     levels: {} as Record<string, number>,
     latest: [] as string[],
     forgeLog: [] as string[],
@@ -84,6 +86,44 @@ export function action(
     check(s.funds >= n);
     s.funds -= n;
   };
+  if (type === "equip") {
+    check(Number.isInteger(i) && !!s.players[i] && Number.isInteger(j));
+    const active = (c.equipped ??= {});
+    if (j === -1) {
+      delete active[i];
+      s.last = "카드 해제";
+      return;
+    }
+    const k = Object.keys(c.cards).sort()[j];
+    check(
+      !!k &&
+        c.cards[k] > 0 &&
+        k.endsWith(" " + s.players[i].name) &&
+        !Object.values(active).includes(k),
+    );
+    active[i] = k;
+    s.last = "카드 장착 · " + k;
+    return;
+  }
+  if (type === "bundle") {
+    check(round === 0);
+    const deal = quote(s, clubs, j, i);
+    check(deal.accepted);
+    pay(deal.cost);
+    for (const n of deal.slots) {
+      c.other[j + "_" + n] = s.players[n];
+      s.players[n] = clubs[j].players[n];
+      if (c.equipped) delete c.equipped[n];
+    }
+    s.last =
+      names[j] +
+      " · " +
+      deal.slots.length +
+      "대" +
+      deal.slots.length +
+      " 교환 완료";
+    return;
+  }
   if (type === "next") {
     check(c.champ >= 0);
     c.history.unshift(`${c.year} ${names[c.champ]} 우승`);
@@ -105,12 +145,14 @@ export function action(
         diff: a.rf - a.ra,
       }))
       .sort((a, b) => b.p - a.p || b.diff - a.diff);
+    const extra = bonuses(s, names);
     const power = clubs.map(
       (t) =>
         t.players.reduce(
-          (a, p) =>
+          (a, p, i) =>
             a +
             p.ovr +
+            (t === s ? extra[i] : 0) +
             (p.gear ?? []).reduce((u, v) => u + v, 0) / 4 -
             (p.hurt ? 10 : 0),
           0,
@@ -216,6 +258,7 @@ export function action(
   check(round === 0);
   if (type === "swap") {
     const q = backup(s, i);
+    if (c.equipped) delete c.equipped[i];
     c.bench[i] = p;
     s.players[i] = q;
     s.last = q.name + " 1군 등록";
@@ -227,6 +270,7 @@ export function action(
     const q = clubs[j].players[i];
     check(q.ovr <= p.ovr + 3);
     pay(300 + Math.max(0, q.ovr - p.ovr) * 200);
+    if (c.equipped) delete c.equipped[i];
     c.other[j + "_" + i] = p;
     s.players[i] = q;
     s.last = p.name + " ↔ " + q.name;
@@ -250,6 +294,7 @@ export function action(
     );
     c.bench[i] = p;
     s.players[i] = { name: market[j], ovr: 70, pos: p.pos, xp: 0 };
+    if (c.equipped) delete c.equipped[i];
     c.signed.push(j);
     s.last = market[j] + " 영입";
     return;

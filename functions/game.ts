@@ -1,3 +1,4 @@
+import { bonuses } from "./front";
 import { defaults } from "./live";
 import { career, action, signings, type Career } from "./career";
 import { advance, newLeague, type League } from "./league";
@@ -113,7 +114,7 @@ export function apply(
     const c = (s.club ??= career());
     c.parts += count * 2;
     while (l.round < end) {
-      advance(l, clubs, s.team, random);
+      advance(l, clubs, s.team, random, bonuses(s, teams));
       s.players.forEach((p, i) => {
         const used =
           i < 9 || i >= 14 || i === 9 + lineup(s).rotation[(l.round - 1) % 5];

@@ -1,3 +1,6 @@
+import FrontOffice from "./FrontOffice";
+import { archive } from "./functions/front";
+import { rosters } from "./functions/game";
 import { defaults } from "./functions/live";
 import { CareerPanel } from "./Career";
 import { ratings, cost, potential, labels } from "./functions/skills";
@@ -99,6 +102,10 @@ function App() {
         );
       const saved = JSON.parse(localStorage.getItem(key) || "null");
       const next = apply(saved, data);
+      if (type === "next") {
+        const copy = archive(saved, rosters(saved));
+        localStorage.setItem(key + "." + copy.year, JSON.stringify(copy));
+      }
       localStorage.setItem(key, JSON.stringify(next));
       S(next);
     });
@@ -261,6 +268,12 @@ function App() {
             </section>
           )}
           <CareerPanel rules={rules} s={s} busy={busy} go={command} />
+          <FrontOffice
+            s={s}
+            busy={busy}
+            go={command}
+            local={mode === "local"}
+          />{" "}
           <LeaguePanel s={s} busy={busy} command={command} />
           <h2>선수단 · 훈련 {s.actions}/3</h2>
           <p>

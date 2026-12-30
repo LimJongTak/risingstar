@@ -47,6 +47,7 @@ export function advance(
   clubs: Club[],
   user: number,
   rng: () => number,
+  boosts: number[] = [],
 ) {
   if (l.round >= 144) throw Error("시즌 종료");
   const profiles = clubs.map((c, j) =>
@@ -57,6 +58,7 @@ export function advance(
           Math.min(
             99,
             v +
+              (j === user ? (boosts[i] ?? 0) : 0) +
               (p.gear?.[k] ?? 0) +
               (p.gear?.[4] ?? 0) * 0.25 -
               (p.hurt ? 12 : 0) -
