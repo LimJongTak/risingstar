@@ -114,16 +114,18 @@ export function apply(
     const c = (s.club ??= career());
     c.parts += count * 2;
     while (l.round < end) {
+      const before = l.clubs[s.team].pitch.map((p) => p.np ?? 0);
       advance(l, clubs, s.team, random, bonuses(s, teams));
       s.players.forEach((p, i) => {
-        const used =
-          i < 9 || i >= 14 || i === 9 + lineup(s).rotation[(l.round - 1) % 5];
+        const thrown =
+          i < 9 ? 0 : (l.clubs[s.team].pitch[i - 9].np ?? 0) - before[i - 9];
+        const used = i < 9 || thrown > 0;
         p.energy = Math.min(
           100,
           Math.max(
             0,
             (p.energy ?? 100) +
-              (p.hurt || !used ? 12 : i >= 9 && i < 14 ? -35 : -3) +
+              (p.hurt || !used ? 12 : i >= 9 ? -Math.ceil(thrown / 3) : -3) +
               (l.round % 6 === 0 ? 16 : 0),
           ),
         );

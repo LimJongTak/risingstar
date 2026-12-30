@@ -38,6 +38,14 @@ export function newLeague() {
       })),
       pitch: Array.from({ length: 8 }, () => ({
         outs: 0,
+        g: 0,
+        gs: 0,
+        cg: 0,
+        sho: 0,
+        hld: 0,
+        bs: 0,
+        hr: 0,
+        np: 0,
         w: 0,
         loss: 0,
         save: 0,
@@ -95,8 +103,13 @@ export function advance(
       active = starters.slice(),
       allowed = [0, 0];
     let winner = 0,
-      loser = 0,
-      saveChance = false;
+      loser = 0;
+    const usage = starters.map(() => ({
+      count: 0,
+      innings: 0,
+      save: false,
+      holds: [] as number[],
+    }));
     const runs = [0, 0],
       next = [0, 0],
       ids = [away, home];
@@ -105,20 +118,33 @@ export function advance(
         if (side === 1 && inning === 9 && runs[1] > runs[0]) break;
         const offense = ids[side],
           defense = ids[1 - side],
-          pi =
-            inning <= 6
-              ? (clubs[defense].rotation?.[l.round % 5] ?? l.round % 5)
-              : inning - 2;
-        const pitching = 1 - side;
+          pitching = 1 - side,
+          u = usage[pitching],
+          lead = runs[pitching] - runs[side],
+          starter = starters[pitching];
+        let pi = active[pitching];
+        const stamina = clubs[defense].players[9 + starter].energy ?? 100;
+        const stretch = lead >= 4 && allowed[pitching] <= 2 && stamina >= 70;
+        if (
+          pi === starter &&
+          inning > 5 &&
+          (allowed[pitching] >= 5 ||
+            u.count >= Math.round(65 + 0.35 * stamina) + (stretch ? 10 : 0) ||
+            (inning > 6 && !stretch))
+        )
+          pi = 5;
+        if (pi >= 5 && inning >= 8)
+          pi = inning === 9 && lead > 0 && lead <= 3 ? 7 : 6;
+        const pitcher = l.clubs[defense].pitch[pi];
+        if (inning === 1 || pi !== active[pitching]) {
+          if (u.save) u.holds.push(active[pitching]);
+          u.save = pi >= 5 && lead > 0 && lead <= 3;
+          pitcher.g = (pitcher.g ?? 0) + 1;
+          if (pi === starter) pitcher.gs = (pitcher.gs ?? 0) + 1;
+        }
+        if (pi === starter) u.innings++;
         active[pitching] = pi;
         lines[side].runs.push(0);
-        if (
-          inning === 9 &&
-          runs[pitching] > runs[side] &&
-          runs[pitching] - runs[side] <= 3
-        )
-          saveChance = true;
-        const pitcher = l.clubs[defense].pitch[pi];
         const lineupStats = l.clubs[offense].bat;
         const bases = [-1, -1, -1];
         let outs = 0;
@@ -147,6 +173,10 @@ export function advance(
             profiles[defense][9 + pi],
           );
           const v = next[side] > 150 ? 1 : rng();
+          const pitches =
+            v < odds.walk ? 6 : v >= odds.hit && v < odds.k ? 5 : 3;
+          pitcher.np = (pitcher.np ?? 0) + pitches;
+          if (pi === starter) u.count += pitches;
           let scored = 0;
           function score(id: number, hr = false) {
             if (
@@ -192,7 +222,10 @@ export function advance(
                 n = Math.min(n, 3 - bases.indexOf(decisive));
             }
             if (typeof b.bases === "number") b.bases += n;
-            if (n === 4) b.hr++;
+            if (n === 4) {
+              b.hr++;
+              pitcher.hr = (pitcher.hr ?? 0) + 1;
+            }
             if (n === 2) b.doubles = (b.doubles ?? 0) + 1;
             if (n === 3) b.triples = (b.triples ?? 0) + 1;
             for (let j = 2; j >= 0; j--) {
@@ -230,7 +263,11 @@ export function advance(
               winner = active[side];
               loser = pi;
             }
-            if (inning <= 6) allowed[pitching] += scored;
+            if (pi === starter) allowed[pitching] += scored;
+            if (u.save && runs[side] + scored >= runs[pitching]) {
+              u.save = false;
+              pitcher.bs = (pitcher.bs ?? 0) + 1;
+            }
             lines[side].runs[inning - 1] += scored;
             events.push(
               `${inning}회${side ? "말" : "초"} · ${i + 1}번 슬롯 · +${scored}점 · ${runs[0] + (side ? 0 : scored)} : ${runs[1] + (side ? scored : 0)}`,
@@ -247,11 +284,20 @@ export function advance(
     ids.forEach((id, i) => {
       const staff = l.clubs[id].pitch,
         starter = staff[starters[i]];
-      if (allowed[i] <= 3) starter.qs = (starter.qs ?? 0) + 1;
+      const u = usage[i],
+        last = staff[active[i]],
+        margin = runs[i] - runs[1 - i];
+      for (const j of u.holds)
+        if (!(margin > 0 && winner === j) && !(margin < 0 && loser === j))
+          staff[j].hld = (staff[j].hld ?? 0) + 1;
+      if (last === starter) {
+        starter.cg = (starter.cg ?? 0) + 1;
+        if (margin > 0 && !runs[1 - i]) starter.sho = (starter.sho ?? 0) + 1;
+      }
+      if (u.innings >= 6 && allowed[i] <= 3) starter.qs = (starter.qs ?? 0) + 1;
       if (runs[i] > runs[1 - i]) {
         staff[winner].w = (staff[winner].w ?? 0) + 1;
-        if (saveChance && active[i] === 7 && winner !== 7)
-          staff[7].save = (staff[7].save ?? 0) + 1;
+        if (u.save && winner !== active[i]) last.save = (last.save ?? 0) + 1;
       }
       if (runs[i] < runs[1 - i])
         staff[loser].loss = (staff[loser].loss ?? 0) + 1;

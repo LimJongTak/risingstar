@@ -412,3 +412,41 @@ function variedSeason() {
     n = apply(n, { type: "season", id: 7, rev: n.rev }, rng);
   return n;
 }
+
+test("pitching workload and decisions over 720 games", () => {
+  const clubs = variedSeason().league!.clubs,
+    all = clubs.flatMap((c) => c.pitch);
+  for (const c of clubs) {
+    assert.equal(
+      c.pitch.reduce((n, p) => n + p.gs, 0),
+      144,
+    );
+    for (const p of c.pitch) {
+      assert.ok(p.sho <= p.cg && p.cg <= p.gs && p.gs <= p.g && p.qs <= p.gs);
+      assert.ok(p.hld + p.bs + p.save <= p.g - p.gs);
+      assert.ok(!p.g || p.np > 0);
+    }
+  }
+  for (const key of ["cg", "sho", "hld", "bs", "save"] as const)
+    assert.ok(
+      all.some((p) => p[key] > 0),
+      key,
+    );
+  assert.equal(
+    all.reduce((n, p) => n + p.hr, 0),
+    clubs.flatMap((c) => c.bat).reduce((n, b) => n + b.hr, 0),
+  );
+});
+test("one-run lead produces two holds, one save and rest for unused starters", () => {
+  const a = start(0, "감독");
+  a.players[10].energy = 60;
+  let first = true;
+  const result = apply(a, { type: "season", id: 1, rev: 0 }, () =>
+    first ? ((first = false), 0.09) : 0.8,
+  );
+  const c = result.league!.clubs[0];
+  assert.deepEqual([c.rf, c.ra], [1, 0]);
+  assert.equal(c.pitch[7].save, 1);
+  assert.equal(c.pitch[5].hld + c.pitch[6].hld, 2);
+  assert.equal(result.players[10].energy, 72);
+});
