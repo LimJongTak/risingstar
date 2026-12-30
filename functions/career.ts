@@ -42,6 +42,7 @@ export function career() {
     settlements: [] as string[],
     equipped: {} as Record<number, string>,
     levels: {} as Record<string, number>,
+    packRev: 0,
     latest: [] as string[],
     forgeEffect: null as null | {
       rev: number;
@@ -248,6 +249,7 @@ export function action(
   if (type === "pack" || type === "pack10") {
     const count = type === "pack" ? 1 : 10;
     pay(count * rules.price);
+    c.packRev = s.rev;
     c.latest = [];
     for (let draw = 0; draw < count; draw++) {
       const roll = rng(),

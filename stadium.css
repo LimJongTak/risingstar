@@ -385,3 +385,82 @@ body:has(.rs5) {
     animation: none !important;
   }
 }
+
+.pack52 {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff26;
+}
+.pack52 span {
+  color: #ffdb82;
+}
+.pulls > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  animation: flip52 0.62s cubic-bezier(0.16, 0.8, 0.25, 1) both;
+  background-color: #132444;
+  background-image:
+    linear-gradient(145deg, #030a1a33, #051025ed),
+    repeating-linear-gradient(135deg, var(--shine) 0 2px, transparent 2px 9px);
+  border-top: 3px solid var(--shine);
+  overflow-wrap: anywhere;
+}
+.pulls .crest52 {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--shine);
+  filter: drop-shadow(0 0 12px var(--shine));
+  z-index: -1;
+  opacity: 0.55;
+}
+.pulls [data-rank="2"] {
+  box-shadow:
+    inset 0 0 0 2px var(--shine),
+    0 4px 24px #ffb52b40;
+}
+.pulls [data-rank="2"] strong {
+  color: #ffe9ac;
+}
+.pulls [data-rank]:not([data-rank="0"]):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #fffa 48%,
+    transparent 62%
+  );
+  animation: sweep52 1.35s both;
+  animation-delay: inherit;
+}
+@keyframes flip52 {
+  from {
+    transform: perspective(480px) rotateY(82deg) translateY(10px);
+    opacity: 0;
+  }
+}
+@keyframes sweep52 {
+  30% {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulls > div,
+  .pulls > div:after {
+    animation: none !important;
+  }
+}

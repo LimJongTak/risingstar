@@ -71,6 +71,21 @@ try {
     ),
     1,
   );
+  await page.getByRole("button", { name: "강화 공방", exact: true }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "강화 도전", exact: true }).click();
+  await page.locator('.spark52[data-outcome="success"]').waitFor();
+  await page.getByRole("button", { name: "시즌 카드", exact: true }).click();
+  await page.getByRole("button", { name: /1장 뽑기/ }).click();
+  await page.locator(".pulls .crest52").waitFor();
+  assert.equal(await page.locator(".pulls [data-rank]").count(), 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator(".pulls [data-rank]")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

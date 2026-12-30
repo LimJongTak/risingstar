@@ -585,3 +585,11 @@ test("career ratios use combined denominators and preserve missing columns", () 
   assert.equal(y.era, 1);
   assert.equal(y.whip, 1 / 3);
 });
+
+test("repeat pulls trigger a new reveal even for identical results", () => {
+  const a = play(s, "pack"),
+    b = play(a, "pack");
+  assert.deepEqual(a.club!.latest, b.club!.latest);
+  assert.equal(b.club!.packRev, b.rev);
+  assert.notEqual(a.club!.packRev, b.club!.packRev);
+});

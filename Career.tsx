@@ -274,7 +274,7 @@ export function CareerPanel({
               10장 · {rules.price * 10}만원
             </button>
             {c.latest?.length ? (
-              <Pulls key={c.latest.join()} cards={c.latest} />
+              <Pulls key={c.packRev ?? c.latest.join()} cards={c.latest} />
             ) : (
               <p>최근 뽑기 기록 없음</p>
             )}

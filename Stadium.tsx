@@ -258,18 +258,30 @@ export function Stadium({
 }
 export function Pulls({ cards }: { cards: string[] }) {
   return (
-    <div className="pulls">
-      {cards.map((k, i) => (
-        <div
-          key={i}
-          style={{ animationDelay: i * 70 + "ms" }}
-          data-rank={k.includes(" MVP ") ? 2 : k.includes(" 올스타 ") ? 1 : 0}
-        >
-          <small>{k.split(" · ")[0]}</small>
-          <strong>{k.split(" ").at(-1)}</strong>
-          {k.split(" · ")[1]?.split(" ").slice(0, -1).join(" ")}
-        </div>
-      ))}
-    </div>
+    <section aria-label="카드 개봉 결과">
+      <div className="pack52" role="status">
+        <b>최근 개봉 · {cards.length}장</b>
+        <span>
+          MVP {cards.filter((k) => k.includes(" MVP ")).length} · 올스타{" "}
+          {cards.filter((k) => k.includes(" 올스타 ")).length}
+        </span>
+      </div>
+      <div className="pulls">
+        {cards.map((k, i) => (
+          <div
+            key={i}
+            style={{ animationDelay: i * 70 + "ms" }}
+            data-rank={k.includes(" MVP ") ? 2 : k.includes(" 올스타 ") ? 1 : 0}
+          >
+            <span aria-hidden="true" className="crest52">
+              {k.includes(" MVP ") ? "♛" : k.includes(" 올스타 ") ? "★" : "◆"}
+            </span>
+            <small>{k.split(" · ")[0]}</small>
+            <strong>{k.split(" ").at(-1)}</strong>
+            {k.split(" · ")[1]?.split(" ").slice(0, -1).join(" ")}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
