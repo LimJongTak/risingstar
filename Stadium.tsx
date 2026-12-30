@@ -13,7 +13,14 @@ export const colors = [
   "#285980",
   "#7c2443",
 ];
+const crestCodes = ["HT", "LG", "SS", "HH", "LT", "OB", "SK", "KT", "NC", "WO"];
 export function Crest({ id }: { id: number }) {
+  const code = crestCodes[id];
+  const [missing, setMissing] = useState("");
+  if (code && code !== missing) {
+    return <img key={code} className="team-emblem" src={`/emblems/${code}.png`}
+      alt="" width={81} height={59} onError={() => setMissing(code)} />;
+  }
   return (
     <span aria-hidden className="crest" style={{ backgroundColor: colors[id] }}>
       {teams[id].split(" ")[0]}

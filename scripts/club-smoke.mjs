@@ -12,6 +12,13 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:4180");
+  await page.getByRole('button',{name:/로컬 시작/}).click();
+  const marks = page.locator('.clubs img.team-emblem');
+  await marks.first().waitFor();
+  assert.equal(await marks.count(),10);
+  await marks.evaluateAll(nodes=>Promise.all(nodes.map(node=>node.decode())));
+  assert.equal(await marks.evaluateAll(nodes=>new Set(nodes.map(n=>n.src)).size),10);
+  await page.reload();
   // Previous version: 4/5 XP, no skills or focus fields.
   await page.evaluate(() =>
     localStorage.setItem(
