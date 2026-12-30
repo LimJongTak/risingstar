@@ -207,7 +207,7 @@ function App() {
             <br />
             <em>승리</em>를 만들다.
           </h1>
-          <p>10개 구단 · 가상 선수단 · 144경기 정규시즌</p>
+          <p>10개 구단 · KBO 실명 선수단 · 144경기 정규시즌</p>
           <button
             className="go"
             onClick={() =>

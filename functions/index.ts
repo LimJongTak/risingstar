@@ -6,7 +6,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { career } from "./career";
 import { apply, Save } from "./game";
-import { seedRoster } from "./game";
+import { seedRoster, confirmedRows } from "./game";
 import { updateRoster, type RecordRow } from "./master";
 import { award, tune } from "./live";
 initializeApp();
@@ -54,8 +54,8 @@ export const manageClub = onCall(
         if (!old) {
           const rows: RecordRow[] =
             (await tx.get(db.doc("catalog/active"))).get("rows") ?? [];
-          next.master = rows;
-          seedRoster(next, rows);
+          next.master = confirmedRows(rows);
+          seedRoster(next, next.master);
         }
         if (old && req.data.type === "next")
           tx.set(

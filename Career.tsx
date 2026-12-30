@@ -67,7 +67,7 @@ export function CareerPanel({
     <section className="bureau" style={{ margin: "18px 0" }}>
       <b>{c.year} · 구단 프런트</b>
       <p>
-        2026.12.27 보도 기준 일부 실명 + 가상 선수 · 계약 및 능력치는 게임용
+        2026 KBO 등록 자료 기반 · 배치·FA·계약·능력치는 게임 설정
       </p>
       {[
         "선수 관리",

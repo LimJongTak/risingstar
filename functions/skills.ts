@@ -1,5 +1,6 @@
 export type Athlete = {
   age?: number;
+  rookieYear?: number;
   ceiling?: number;
   deal?: { salary: number; until: number; paid: boolean };
   renewal?: { salary: number; until: number; paid: boolean };

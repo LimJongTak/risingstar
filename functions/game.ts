@@ -1,8 +1,9 @@
 import { bonuses } from "./front";
 import { defaults } from "./live";
-import { career, action, signings, type Career } from "./career";
+import { career, action, type Career } from "./career";
 import { advance, newLeague, type League } from "./league";
 import { train, labels, type Athlete } from "./skills";
+import {squads,identity,registry} from "./kbo";
 export const teams = [
   "KIA 타이거즈",
   "LG 트윈스",
@@ -30,12 +31,7 @@ export function start(team: number, name: string) {
   const players: (Athlete & { name: string; pos: string })[] =
     slotPositions.map((pos, i) => ({
       pos,
-      name:
-        signings[team][i] ??
-        "김이박최한윤정강조송장임오권배전신"[(team + i) % 17] +
-          "지호 민재 도윤 서준 시우 태민 현준 예준 준수 건우 우진 정민 민호 승현 주원 지훈 동혁".split(
-            " ",
-          )[i],
+      ...identity(squads[team][i]),
       ovr: 55 + ((i * 7 + team) % 16),
       xp: 0,
     }));
@@ -60,6 +56,9 @@ export type Save = ReturnType<typeof start> & {
   order?: number[];
   rotation?: number[];
 };
+export function confirmedRows(rows: RecordRow[]) {
+  return rows.filter(r => r.slot >= 0 && r.slot < 17 && squads[r.team]?.[r.slot] === r.id && registry.get(r.id)?.name === r.name);
+}
 export function seedRoster(s: Save, rows: RecordRow[]) {
   for (const row of rows)
     if (row.team === s.team)

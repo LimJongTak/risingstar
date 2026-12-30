@@ -4,6 +4,7 @@ import { ratings } from "./skills";
 type P = Save["players"][number];
 export type Development = {
   pending?: number;
+  usedIds?: string[];
   retired: string[];
   picks: string[];
   report: string[];
@@ -11,40 +12,40 @@ export type Development = {
 export function age(p: P, i: number) {
   return p.age ?? 22 + ((i * 7 + p.name.charCodeAt(0)) % 14);
 }
+import { poolIds, registry, identity } from "./kbo";
+function available(s: Save) {
+  const used = new Set([
+    ...(s.club?.development?.usedIds ?? []),
+    ...(s.master ?? []).map(r => r.id),
+    ...[...s.players, ...Object.values(s.club?.bench ?? {}), ...Object.values(s.club?.other ?? {})].map(p => p.playerId),
+  ]);
+  const ids = poolIds.filter(id => !used.has(id));
+  return (slot: number) => {
+    const group = slot === 0 ? "포수" : slot < 5 ? "내야수" : slot < 8 ? "외야수" : "투수";
+    const i = ids.findIndex(id => {
+      const pos = registry.get(id)!.position;
+      return slot === 8 ? pos !== "투수" : pos === group;
+    });
+    return i < 0 ? undefined : ids.splice(i, 1)[0];
+  };
+}
 export function prospects(s: Save) {
   const year = (s.club?.year ?? 2027) + 1;
-  return Array.from({ length: 34 }, (_, id) => {
+  const take = available(s);
+  return Array.from({ length: 34 }, (_, id) => id).flatMap(id => {
     const slot = id % 17,
       z = (year * 73 + id * 137) % 997,
       ceiling = 80 + (z % 20);
+    const pid = take(slot);
+    if (!pid) return [];
     const player: P = {
-      name:
-        "김이박최윤정강송한권"[z % 10] +
-        [
-          "우찬",
-          "지완",
-          "현빈",
-          "도연",
-          "건호",
-          "시윤",
-          "주형",
-          "동건",
-          "준석",
-          "민성",
-          "진욱",
-          "은호",
-          "서혁",
-          "현수",
-          "지민",
-          "윤재",
-          "태우",
-        ][slot],
+      ...identity(pid),
       pos: s.players[slot].pos,
       ovr: 52 + (Math.floor(z / 4) % 15),
       ceiling,
       age: 19,
       xp: 0,
-      playerId: `rookie-${year}-${id}`,
+      rookieYear: year,
       deal: { salary: 80, until: year + 2, paid: false },
     };
     return { slot, id, player, fee: 100 + 10 * (ceiling - 80) };
@@ -61,6 +62,7 @@ export function draft(s: Save, id?: number, finish = false) {
       if (finish) continue;
       break;
     }
+    if (!pool.length) break;
     pool.sort(
       (a, b) =>
         b.player.ovr + b.player.ceiling! - a.player.ovr - a.player.ceiling!,
@@ -118,6 +120,9 @@ export function rollover(s: Save, clubs: Save[], names: string[]) {
   d.report = [];
   const picks = draft(s, d.pending, true).results;
   delete d.pending;
+  const used = (d.usedIds ??= []);
+  for (const q of picks) used.push(q.player.playerId!);
+  const take = available(s);
   for (const [k, p] of Object.entries(c.bench)) {
     grow(p, +k, s.team);
     if (p.age! >= 40 && retiring.has(p)) {
@@ -143,23 +148,21 @@ export function rollover(s: Save, clubs: Save[], names: string[]) {
           ? retiring.has(p)
           : (p.deal?.until ?? c.year) <= c.year)
       ) {
-        d.retired.unshift(
-          `${c.year} ${names[team]} ${p.name} · ${p.pos} OVR ${before}`,
-        );
-        next = (team === s.team ? c.bench[i] : pick?.player) ?? {
-          name: `신인 ${year}-${team}-${i}`,
-          pos: p.pos,
-          ovr: 54,
-          xp: 0,
-          age: 19,
-          playerId: `replacement-${year}-${team}-${i}`,
-        };
+        const successor = team === s.team ? c.bench[i] : pick?.player;
+        const pid = successor ? undefined : take(i);
+        if (successor || pid) {
+          d.retired.unshift(`${c.year} ${names[team]} ${p.name} · ${p.pos} OVR ${before}`);
+          if (pid) used.push(pid);
+          next = successor ?? { ...identity(pid!), pos: p.pos, ovr: 54, xp: 0, age: 19, rookieYear: year };
+        } else d.report.push(`${p.name} · 대체 선수 부족으로 은퇴 유예`);
+        if (next !== p) {
         if (team === s.team) {
           delete c.bench[i];
           if (c.equipped) delete c.equipped[i];
         }
         if (p.gear)
           next.gear = p.gear.map((v, j) => Math.max(v, next.gear?.[j] ?? 0));
+        }
       } else if (team !== s.team && pick && pick.player.ovr > p.ovr && !p.deal)
         next = pick.player;
       if (team === s.team) {
