@@ -1,0 +1,20 @@
+import {useState,useEffect} from 'react'
+import {createRoot} from 'react-dom/client'
+import {apply,teams,type Save} from './functions/game'
+import './style.css'
+const key='rs.club.v1'
+function App(){
+ const [mode,M]=useState('home'),[s,S]=useState<Save|null|undefined>(),[login,L]=useState(false),[busy,B]=useState(false),[err,E]=useState(''),[filter,F]=useState(0),[team,T]=useState(0),[name,N]=useState(''),[signup,A]=useState(false)
+ const fail=(e:unknown)=>E(e instanceof Error?e.message:'연결 실패')
+ async function run(fn:()=>Promise<unknown>){if(busy)return;B(true);E('');try{await fn()}catch(e){fail(e)}finally{B(false)}}
+ useEffect(()=>{if(mode!=='cloud')return;let active=true,stop=()=>{};import('./client').then(c=>{if(active)stop=c.watch((v,l)=>{S(v);L(l)},fail)}).catch(fail);return ()=>{active=false;stop()}},[mode])
+ function command(type:string,id?:number){run(async()=>{const data={type,team,name,id,rev:s?.rev};if(mode==='cloud')return (await import('./client')).send(JSON.parse(JSON.stringify(data)));const saved=JSON.parse(localStorage.getItem(key)||'null');const next=apply(saved,data);localStorage.setItem(key,JSON.stringify(next));S(next)})}
+ return <main><header><strong>RISING <i>STAR</i></strong><small>03 / ALPHA</small>{mode!=='home'&&<button disabled={busy} onClick={()=>run(async()=>{if(login)await (await import('./client')).logout();M('home');L(false);S(undefined);F(0)})}>{login?'로그아웃':'처음으로'}</button>}</header>
+ {err&&<p role="alert">{err}</p>}
+ {mode==='home'?<section className="hero"><b>BASEBALL / CLUB MANAGER</b><h1>내가 키운 선수로<br/>승리를 만들다.</h1><p>10개 구단 · 가상 선수단 · 연습 경기</p><button className="go" onClick={()=>run(async()=>{S(JSON.parse(localStorage.getItem(key)||'null'));M('local')})}>로컬 시작 / 이어하기 →</button><button onClick={()=>{E('');M('cloud')}}>{import.meta.env.VITE_TARGET==='live'?'계정 로그인':'계정 테스트 · 에뮬레이터'}</button><p>로컬 기록은 이 브라우저에만 저장되며 계정에 이전되지 않습니다.</p></section>:
+ mode==='cloud'&&!login?<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(async()=>(await import('./client')).email(signup,String(f.get('email')),String(f.get('password'))))}}><h2>{signup?'회원가입':'구단주 로그인'}</h2><input name="email" type="email" placeholder="이메일" required/><input name="password" type="password" minLength={6} placeholder="비밀번호" required/><button className="go" disabled={busy}>{signup?'가입':'로그인'}</button><button type="button" onClick={()=>A(!signup)}>{signup?'기존 계정':'회원가입'}</button><button type="button" disabled={busy} onClick={()=>run(async()=>(await import('./client')).google())}>Google 로그인</button></form>:
+ s===undefined?<p>계정 기록을 확인하는 중입니다…</p>:s===null?<section><b>01 / NEW CLUB</b><h2>어느 구단을 맡으시겠어요?</h2><input placeholder="구단주 이름 (2~12자)" maxLength={12} value={name} onChange={e=>N(e.target.value)}/><div className="clubs">{teams.map((t,i)=><button key={t} aria-pressed={team===i} onClick={()=>T(i)}>{t}</button>)}</div><p>선택한 구단은 시작 후 변경할 수 없습니다.</p><button className="go" disabled={busy||name.length<2} onClick={()=>command('start')}>구단 운영 시작</button></section>:
+ <><section className="hero"><b>DAY {s.day} / {s.name} 구단주 · {mode==='local'?'로컬':'계정'}</b><h1>{teams[s.team]}</h1><h3>{s.wins}승 {s.day-1-s.wins-s.draws}패 {s.draws}무 · {s.funds.toLocaleString()}만원</h3><button className="go" disabled={busy} onClick={()=>command('play')}>연습 경기 →</button><p role="status">{s.last}</p></section><h2>선수단 · 훈련 {s.actions}/3</h2><p>1회 50만원 · 숙련도가 차면 종합 능력치가 1 상승합니다. 경기 후 훈련 기회가 회복됩니다.</p>{['전체','타자','투수'].map((t,i)=><button key={t} aria-pressed={filter===i} onClick={()=>F(i)}>{t}</button>)}<div className="grid">{s.players.map((p,i)=>filter&&filter!==(i<9?1:2)?null:<article key={i}><b>{p.ovr}</b><strong>{p.name} · {p.pos}</strong><button disabled={busy||!s.actions||s.funds<50||p.ovr>=99} onClick={()=>command('train',i)}>훈련</button><progress aria-label={p.name+' 숙련도'} value={p.xp} max={Math.floor(p.ovr/10)}/><small>숙련도 {p.xp} / {Math.floor(p.ovr/10)}</small></article>)}</div></>}
+ </main>
+}
+createRoot(document.getElementById('root')!).render(<App/>)
