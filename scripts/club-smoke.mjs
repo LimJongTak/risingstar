@@ -1,0 +1,29 @@
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+const server = await preview({preview:{host:'127.0.0.1',port:4180,strictPort:true}});
+let browser;
+try {
+  browser = await chromium.launch();
+  const page = await browser.newPage({viewport:{width:390,height:844}});
+  page.setDefaultTimeout(10000);
+  const errors=[];
+  page.on('pageerror', e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:4180');
+  // Previous version: 4/5 XP, no skills or focus fields.
+  await page.evaluate(()=>localStorage.setItem('rs.club.v1',JSON.stringify({team:0,name:'감독',rev:0,day:1,actions:3,wins:0,draws:0,last:'',funds:1500,players:Array.from({length:17},(_,i)=>({name:`선수${i}`,pos:i<9?'타자':'투수',ovr:55,xp:i?0:4}))})));
+  const enter=()=>page.getByRole('button',{name:/로컬 시작/}).click();
+  await enter();
+  await page.locator('article').first().getByRole('button',{name:/파워/}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('rs.club.v1')).rev===1);
+  await page.reload();
+  await enter();
+  await page.locator('article').first().getByText('56',{exact:true}).first().waitFor();
+  const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('rs.club.v1')));
+  assert.equal(save.funds,1450);
+  assert.equal(save.players[0].skills[1],62);
+  assert.deepEqual(errors,[]);
+} finally {
+  await browser?.close();
+  server.httpServer.close();
+}
