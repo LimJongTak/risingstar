@@ -918,3 +918,38 @@ body:has(.rs5) {
     font-size: 12px;
   }
 }
+
+.gameView[hidden] {
+  display: none !important;
+}
+.gameView:focus {
+  outline: none;
+}
+.ticker55,
+.play55 {
+  display: block;
+  padding: 12px 16px;
+  margin: 10px 0;
+  border-radius: 10px;
+  background: #142938;
+  color: #c4d7e8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.play55 {
+  text-decoration: none;
+  font-weight: 900;
+  text-align: center;
+  border: 1px solid #adff7044;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gameView:not([hidden]) {
+    animation: enter55 0.2s ease-out;
+  }
+  @keyframes enter55 {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+  }
+}

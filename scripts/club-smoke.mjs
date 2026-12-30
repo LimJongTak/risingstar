@@ -79,20 +79,32 @@ try {
   await enter();
   await page.locator(".clubPulse a").first().waitFor();
   assert.equal(await page.locator(".clubPulse a").count(), 4);
+  const navigate = async (id) => {
+    await page.locator(`.dock a[href="#${id}"]`).click();
+    await page.locator(`.dock a[aria-current][href="#${id}"]`).waitFor();
+    assert.equal(await page.locator(".gameView:visible").count(), 1);
+  };
+  await navigate("strategy");
+  await navigate("club");
+  await navigate("match");
   for (const width of [1280, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     assert.equal(await page.locator(".pitchers54 strong").count(), 2);
     assert.ok(
       await page
-        .locator(".fixture54,.clubPulse,.dock")
+        .locator(".fixture54,.dock")
         .evaluateAll(
           (nodes) =>
-            nodes.length === 3 &&
+            nodes.length === 2 &&
             nodes.every((n) => n.scrollWidth <= n.clientWidth + 1),
         ),
     );
   }
   assert.match(await page.locator(".gameNo").innerText(), /001/);
+  await navigate("training");
+  await page.goBack();
+  await page.locator(".gameNo").waitFor();
+  await navigate("training");
 
   await page
     .locator("article")
@@ -113,16 +125,19 @@ try {
   const save = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("rs.club.v1")),
   );
+  await navigate("match");
   assert.equal(save.funds, 1450);
   assert.equal(save.players[0].skills[1], 62);
   await page
     .getByRole("button", { name: "정규시즌 1경기 →", exact: true })
     .click();
   await page.getByRole("table", { name: "이닝별 전광판" }).waitFor();
+  await navigate("league");
   assert.equal(
     await page.locator(".scrollLeague tbody .rankClub img").count(),
     10,
   );
+  await navigate("match");
   assert.match(await page.locator(".gameNo").innerText(), /002/);
   const badges = page.locator("#match .duel img.team-emblem");
   assert.equal(await badges.count(), 2);
@@ -143,6 +158,7 @@ try {
     ),
     1,
   );
+  await navigate("front");
   await page.getByRole("button", { name: "강화 공방", exact: true }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "강화 도전", exact: true }).click();

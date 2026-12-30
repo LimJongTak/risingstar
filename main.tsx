@@ -49,7 +49,25 @@ function ClubBrief({ id }: { id: number }) {
     </div>
   );
 }
+function activePage() {
+  const route = location.hash.slice(1);
+  return ["match", "front", "strategy", "league", "training"].includes(route)
+    ? route
+    : "club";
+}
 function App() {
+  const [screen, setScreen] = useState(activePage);
+  useEffect(() => {
+    const change = () => setScreen(activePage());
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document
+      .querySelector<HTMLElement>(".gameView:not([hidden])")
+      ?.focus({ preventScroll: true });
+  }, [screen]);
   const [mode, M] = useState("home"),
     [s, S] = useState<Save | null | undefined>(),
     [login, L] = useState(false),
@@ -158,7 +176,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>5.4 / CLUB</small>
+        <small>5.5 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -280,161 +298,211 @@ function App() {
         </section>
       ) : (
         <>
-          <Dock />
-          <section id="club" className="hero">
-            <Diamond />
-            <b>
-              DAY {s.day} / {s.name} 구단주 ·{" "}
-              {mode === "local" ? "로컬" : "계정"}
-            </b>
-            <h1 className="franchise">
-              <Crest id={s.team} />
-              {teams[s.team]}
-            </h1>
-            <h3>
-              연습 경기 · {s.wins}승 {s.day - 1 - s.wins - s.draws}패 {s.draws}
-              무
-            </h3>
-            <button
-              className="go"
-              disabled={busy}
-              onClick={() => command("play")}
-            >
-              연습 경기 →
-            </button>
-            <p className="resultBar" key={s.rev} role="status">
+          <Dock at={screen} />
+          {screen !== "club" && (
+            <div className="ticker55" role="status">
               {s.last}
-            </p>
-          </section>
-          <div className="clubPulse" aria-label="구단 현황">
-            {[
-              ["구단 자금", s.funds.toLocaleString() + "만원", "front"],
-              ["훈련 기회", s.actions + " / 3", "training"],
-              [
-                "체력 60 미만",
-                s.players.filter((p) => (p.energy ?? 100) < 60).length + "명",
-                "front",
-              ],
-              [
-                "부상 선수",
-                s.players.filter((p) => p.hurt).length + "명",
-                "front",
-              ],
-            ].map(([label, data, to]) => (
-              <a href={"#" + to} key={label}>
-                <small>{label} ↗</small>
-                <strong>{data}</strong>
-              </a>
-            ))}
-          </div>
-          {mode === "cloud" && (
-            <section>
-              <b>보상함</b>
-              <button disabled={busy} onClick={() => command("daily")}>
-                오늘의 출석 · 100만원
-              </button>
-              {mail && mail.until > Date.now() && (
-                <button disabled={busy} onClick={() => command("mail")}>
-                  {mail.title} · {mail.amount}만원 수령
-                </button>
-              )}
-            </section>
+            </div>
           )}
-          <Stadium s={s} busy={busy} go={() => command("season", 1)} />
-          <div id="front" />
-          <CareerPanel rules={rules} s={s} busy={busy} go={command} />
-          <div id="strategy" />
-          <FrontOffice
-            s={s}
-            busy={busy}
-            go={command}
-            local={mode === "local"}
-          />{" "}
-          <div id="league" />
-          <LeaguePanel s={s} busy={busy} command={command} />
-          <h2 id="training">선수단 · 훈련 {s.actions}/3</h2>
-          <p>
-            1회 50만원 · 숙련도가 차면 종합 능력치가 1 상승합니다. 경기 후 훈련
-            기회가 회복됩니다.
-          </p>
-          {["전체", "타자", "투수"].map((t, i) => (
-            <button key={t} aria-pressed={filter === i} onClick={() => F(i)}>
-              {t}
-            </button>
-          ))}
-          <div className="grid">
-            {s.players.map((p, i) =>
-              filter && filter !== (i < 9 ? 1 : 2) ? null : (
-                <article key={i}>
-                  <div className="athleteClub">
-                    <Crest id={s.team} />
-                    {teams[s.team]}
-                    <small
-                      className={
-                        (p.energy ?? 100) < 60 || p.hurt
-                          ? "fitness low"
-                          : "fitness"
-                      }
-                    >
-                      {p.hurt
-                        ? `경상 ${p.hurt}경기`
-                        : `체력 ${p.energy ?? 100}`}
-                    </small>
-                  </div>
-                  <b>{p.ovr}</b>
-                  <strong>
-                    {p.name} · {p.pos}
-                  </strong>
-                  <small title="잠재력 도달 후 훈련 4회 추가">
-                    잠재 {p.ceiling ?? potential(s.team, i)}
-                  </small>
-                  <div
-                    style={{
-                      gridColumn: "1/-1",
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                    }}
-                  >
-                    {ratings(p, s.team, i).map((v, j) => (
-                      <button
-                        key={j}
-                        aria-pressed={p.focus === j}
-                        disabled={
-                          busy ||
-                          !s.actions ||
-                          s.funds < 50 ||
-                          v >= 99 ||
-                          (p.focus !== undefined && p.focus !== j)
-                        }
-                        onClick={() => command("train", i, j)}
-                      >
-                        {labels(i)[j]} <b>{v}</b>
-                        <progress
-                          style={{ display: "block" }}
-                          max={99}
-                          value={v}
-                          aria-label={labels(i)[j]}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  <small style={{ gridColumn: "1/-1" }}>
-                    {p.focus === undefined
-                      ? "능력치를 눌러 훈련"
-                      : labels(i)[p.focus] + " 집중 훈련"}{" "}
-                    · 회당 50만원
-                  </small>
-                  <progress
-                    aria-label={p.name + " 숙련도"}
-                    value={p.xp}
-                    max={cost(p, s.team, i)}
-                  />
-                  <small>
-                    숙련도 {p.xp} / {cost(p, s.team, i)}
-                  </small>
-                </article>
-              ),
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="구단"
+            hidden={screen !== "club"}
+          >
+            <section id="club" className="hero">
+              <Diamond />
+              <b>
+                DAY {s.day} / {s.name} 구단주 ·{" "}
+                {mode === "local" ? "로컬" : "계정"}
+              </b>
+              <h1 className="franchise">
+                <Crest id={s.team} />
+                {teams[s.team]}
+              </h1>
+              <h3>
+                연습 경기 · {s.wins}승 {s.day - 1 - s.wins - s.draws}패{" "}
+                {s.draws}무
+              </h3>
+              <button
+                className="go"
+                disabled={busy}
+                onClick={() => command("play")}
+              >
+                연습 경기 →
+              </button>
+              <p className="resultBar" key={s.rev} role="status">
+                {s.last}
+              </p>
+            </section>
+            <a className="play55" href="#match">
+              경기장 입장 · 정규시즌 {s.league?.round ?? 0} / 144 →
+            </a>
+            <div className="clubPulse" aria-label="구단 현황">
+              {[
+                ["구단 자금", s.funds.toLocaleString() + "만원", "front"],
+                ["훈련 기회", s.actions + " / 3", "training"],
+                [
+                  "체력 60 미만",
+                  s.players.filter((p) => (p.energy ?? 100) < 60).length + "명",
+                  "front",
+                ],
+                [
+                  "부상 선수",
+                  s.players.filter((p) => p.hurt).length + "명",
+                  "front",
+                ],
+              ].map(([label, data, to]) => (
+                <a href={"#" + to} key={label}>
+                  <small>{label} ↗</small>
+                  <strong>{data}</strong>
+                </a>
+              ))}
+            </div>
+            {mode === "cloud" && (
+              <section>
+                <b>보상함</b>
+                <button disabled={busy} onClick={() => command("daily")}>
+                  오늘의 출석 · 100만원
+                </button>
+                {mail && mail.until > Date.now() && (
+                  <button disabled={busy} onClick={() => command("mail")}>
+                    {mail.title} · {mail.amount}만원 수령
+                  </button>
+                )}
+              </section>
             )}
+          </div>
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="경기"
+            hidden={screen !== "match"}
+          >
+            <Stadium s={s} busy={busy} go={() => command("season", 1)} />
+          </div>
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="프런트"
+            hidden={screen !== "front"}
+          >
+            <div id="front" />
+            <CareerPanel rules={rules} s={s} busy={busy} go={command} />
+          </div>
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="전략실"
+            hidden={screen !== "strategy"}
+          >
+            <div id="strategy" />
+            <FrontOffice
+              s={s}
+              busy={busy}
+              go={command}
+              local={mode === "local"}
+            />{" "}
+          </div>
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="순위"
+            hidden={screen !== "league"}
+          >
+            <div id="league" />
+            <LeaguePanel s={s} busy={busy} command={command} />
+          </div>
+          <div
+            tabIndex={-1}
+            className="gameView"
+            aria-label="훈련"
+            hidden={screen !== "training"}
+          >
+            <h2 id="training">선수단 · 훈련 {s.actions}/3</h2>
+            <p>
+              1회 50만원 · 숙련도가 차면 종합 능력치가 1 상승합니다. 경기 후
+              훈련 기회가 회복됩니다.
+            </p>
+            {["전체", "타자", "투수"].map((t, i) => (
+              <button key={t} aria-pressed={filter === i} onClick={() => F(i)}>
+                {t}
+              </button>
+            ))}
+            <div className="grid">
+              {s.players.map((p, i) =>
+                filter && filter !== (i < 9 ? 1 : 2) ? null : (
+                  <article key={i}>
+                    <div className="athleteClub">
+                      <Crest id={s.team} />
+                      {teams[s.team]}
+                      <small
+                        className={
+                          (p.energy ?? 100) < 60 || p.hurt
+                            ? "fitness low"
+                            : "fitness"
+                        }
+                      >
+                        {p.hurt
+                          ? `경상 ${p.hurt}경기`
+                          : `체력 ${p.energy ?? 100}`}
+                      </small>
+                    </div>
+                    <b>{p.ovr}</b>
+                    <strong>
+                      {p.name} · {p.pos}
+                    </strong>
+                    <small title="잠재력 도달 후 훈련 4회 추가">
+                      잠재 {p.ceiling ?? potential(s.team, i)}
+                    </small>
+                    <div
+                      style={{
+                        gridColumn: "1/-1",
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                      }}
+                    >
+                      {ratings(p, s.team, i).map((v, j) => (
+                        <button
+                          key={j}
+                          aria-pressed={p.focus === j}
+                          disabled={
+                            busy ||
+                            !s.actions ||
+                            s.funds < 50 ||
+                            v >= 99 ||
+                            (p.focus !== undefined && p.focus !== j)
+                          }
+                          onClick={() => command("train", i, j)}
+                        >
+                          {labels(i)[j]} <b>{v}</b>
+                          <progress
+                            style={{ display: "block" }}
+                            max={99}
+                            value={v}
+                            aria-label={labels(i)[j]}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <small style={{ gridColumn: "1/-1" }}>
+                      {p.focus === undefined
+                        ? "능력치를 눌러 훈련"
+                        : labels(i)[p.focus] + " 집중 훈련"}{" "}
+                      · 회당 50만원
+                    </small>
+                    <progress
+                      aria-label={p.name + " 숙련도"}
+                      value={p.xp}
+                      max={cost(p, s.team, i)}
+                    />
+                    <small>
+                      숙련도 {p.xp} / {cost(p, s.team, i)}
+                    </small>
+                  </article>
+                ),
+              )}
+            </div>
           </div>
         </>
       )}

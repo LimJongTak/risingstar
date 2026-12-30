@@ -97,8 +97,7 @@ export function Diamond() {
     </svg>
   );
 }
-export function Dock() {
-  const [at, set] = useState("club");
+export function Dock({ at }: { at: string }) {
   const links = [
     ["club", "구단"],
     ["match", "경기"],
@@ -107,21 +106,6 @@ export function Dock() {
     ["league", "순위"],
     ["training", "훈련"],
   ];
-  useEffect(() => {
-    const update = () =>
-      set(
-        links
-          .filter(
-            ([k]) =>
-              (document.getElementById(k)?.getBoundingClientRect().top ??
-                Infinity) < 155,
-          )
-          .pop()?.[0] ?? "club",
-      );
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
   return (
     <nav className="dock" aria-label="게임 메뉴">
       {links.map(([k, v]) => (
