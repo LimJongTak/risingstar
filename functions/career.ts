@@ -24,6 +24,11 @@ export const slots = [5, 2, 14, 15, 0, 7, 14];
 export function career() {
   return {
     year: 2027,
+    levels: {} as Record<string, number>,
+    latest: [] as string[],
+    forgeLog: [] as string[],
+    contracts: [] as string[],
+    bids: {} as Record<number, number>,
     parts: 5,
     guards: 0,
     history: [] as string[],
@@ -82,6 +87,7 @@ export function action(
     c.history.unshift(`${c.year} ${names[c.champ]} 우승`);
     c.history.length = Math.min(20, c.history.length);
     c.year++;
+    c.bids = {};
     c.champ = -1;
     delete s.league;
     s.actions = 3;
@@ -135,15 +141,51 @@ export function action(
     s.last = "보호권 구매";
     return;
   }
-  if (type === "pack") {
-    pay(250);
-    const n = rng(),
-      team = Math.floor(rng() * 10),
-      id = Math.floor(rng() * 17),
-      key = `${c.year} ${n < 0.05 ? "MVP" : n < 0.25 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
-    check(c.cards[key] > 0 || Object.keys(c.cards).length < 500);
-    c.cards[key] = (c.cards[key] ?? 0) + 1;
-    s.last = key;
+  if (type === "boost" || type === "merge") {
+    const keys = Object.keys(c.cards).sort();
+    check(Number.isInteger(i) && i >= 0 && i < keys.length);
+    const key = keys[i],
+      levels = (c.levels ??= {});
+    const value = levels[key] ?? 0;
+    if (type === "boost") {
+      check(c.cards[key] >= 2 && value < 5);
+      c.cards[key]--;
+      levels[key] = value + 1;
+      s.last = `${key} 수집 강화 +${value + 1}`;
+    } else {
+      const target = key.replace(
+        /^(\d+) (시즌|올스타) · /,
+        (_, year, tier) =>
+          year + " " + (tier === "시즌" ? "올스타" : "MVP") + " · ",
+      );
+      check(
+        target !== key &&
+          c.cards[key] >= 4 &&
+          (!!c.cards[target] || keys.length < 500),
+      );
+      c.cards[key] -= 3;
+      c.cards[target] = (c.cards[target] ?? 0) + 1;
+      s.last = target + " 합성 완료";
+    }
+    return;
+  }
+  if (type === "pack" || type === "pack10") {
+    const count = type === "pack" ? 1 : 10;
+    pay(count * 250);
+    c.latest = [];
+    for (let draw = 0; draw < count; draw++) {
+      const roll = rng(),
+        team = Math.floor(rng() * 10),
+        id = Math.floor(rng() * 17),
+        key = `${c.year} ${roll < 0.05 ? "MVP" : roll < 0.25 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
+      check(c.cards[key] > 0 || Object.keys(c.cards).length < 500);
+      c.cards[key] = (c.cards[key] ?? 0) + 1;
+      c.latest.push(key);
+    }
+    s.last =
+      count === 1
+        ? c.latest[0]
+        : `10장 획득 · MVP ${c.latest.filter((v) => v.includes(" MVP ")).length}장`;
     return;
   }
   check(Number.isInteger(i) && i >= 0 && i < 17);
@@ -161,6 +203,11 @@ export function action(
     if (guard) c.guards--;
     const ok = rng() * 100 < odds[n];
     gear[j] = ok ? n + 1 : guard ? n : 0;
+    const log = (c.forgeLog ??= []);
+    log.unshift(
+      `${c.year} · ${p.name} · 장비 ${j + 1} · +${n} → +${gear[j]} ${guard ? "보호권 사용" : ""}`,
+    );
+    log.splice(30);
     s.last = `${p.name} ${ok ? "성공" : guard ? "보호 발동" : "실패"} +${n} → +${gear[j]}`;
     return;
   }
@@ -183,9 +230,22 @@ export function action(
     s.last = p.name + " ↔ " + q.name;
     return;
   }
-  if (type === "fa") {
+  if (type === "fa" || type === "fa3" || type === "fa4") {
+    check(j >= 0 && j < market.length);
+    const years = type === "fa" ? 2 : type === "fa3" ? 3 : 4,
+      amount = [0, 0, 1200, 2000, 3000][years];
+    check(s.funds >= amount);
     check(slots[j] === i && !c.signed.includes(j) && !c.bench[i]);
-    pay(1200);
+    const bids = (c.bids ??= {});
+    const rival = (bids[j] ??= rng() < 0.4 ? 1200 : rng() < 0.6 ? 2000 : 3000);
+    if (amount < rival) {
+      s.last = `${market[j]} 보류 · 경쟁 제안 ${rival}만원 · 지출 없음`;
+      return;
+    }
+    pay(amount);
+    (c.contracts ??= []).unshift(
+      `${market[j]} · ${c.year}~${c.year + years - 1} · ${amount}만원 선납`,
+    );
     c.bench[i] = p;
     s.players[i] = { name: market[j], ovr: 70, pos: p.pos, xp: 0 };
     c.signed.push(j);

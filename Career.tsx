@@ -22,7 +22,8 @@ export function CareerPanel({
   const [i, I] = useState(0),
     [j, J] = useState(0),
     [tab, T] = useState(0),
-    [guard, G] = useState(false);
+    [guard, G] = useState(false),
+    [deal, setDeal] = useState(0);
   const c = s.club ?? career(),
     p = s.players[i],
     r = s.league?.round ?? 0,
@@ -175,6 +176,12 @@ export function CareerPanel({
             )}
           </>
         )}
+        {tab === 2 && (
+          <details>
+            <summary>최근 강화 30건</summary>
+            {c.forgeLog?.map((v, k) => <p key={k}>{v}</p>)}
+          </details>
+        )}
         {tab === 3 && (
           <>
             <p>수집 전용 · 시즌 75% / 올스타 20% / MVP 5%</p>
@@ -184,11 +191,58 @@ export function CareerPanel({
             >
               1장 뽑기 · 250만원
             </button>
-            {Object.entries(c.cards).map(([k, v]) => (
-              <p key={k}>
-                {k} × {v}
-              </p>
-            ))}
+            <button
+              disabled={s.funds < 2500 || Object.keys(c.cards).length >= 500}
+              onClick={() =>
+                confirm("2,500만원으로 10장을 뽑을까요?") && send("pack10")
+              }
+            >
+              10장 · 2,500만원
+            </button>
+            <p>최근 뽑기 · {c.latest?.join(" / ") || "기록 없음"}</p>
+            <p>
+              수집 강화는 여분 1장, 상위 등급 합성은 여분 3장을 사용합니다. 보관
+              한도 500종.
+            </p>
+            <div className="grid">
+              {Object.keys(c.cards)
+                .sort()
+                .map((k, id) => {
+                  const lvl = c.levels?.[k] ?? 0,
+                    v = c.cards[k],
+                    mvp = k.includes(" MVP ");
+                  return (
+                    <div
+                      key={k}
+                      style={{
+                        borderRadius: 14,
+                        padding: 16,
+                        background: `linear-gradient(135deg,${mvp ? "#825610" : k.includes(" 올스타 ") ? "#563780" : "#204977"},#0d1729)`,
+                      }}
+                    >
+                      <strong>
+                        {k} +{lvl}
+                      </strong>
+                      <p>보유 {v}장</p>
+                      <button
+                        disabled={v < 2 || lvl >= 5}
+                        onClick={() => send("boost", id)}
+                      >
+                        강화
+                      </button>
+                      <button
+                        disabled={v < 4 || mvp}
+                        onClick={() =>
+                          confirm("여분 3장을 사용해 합성할까요?") &&
+                          send("merge", id)
+                        }
+                      >
+                        합성
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
           </>
         )}
         {tab === 4 && (
@@ -214,7 +268,21 @@ export function CareerPanel({
                 </button>
               );
             })}
-            <h3>모의 FA · 1,200만원</h3>
+            <h3>모의 FA · 총액 선납</h3>
+            {[1200, 2000, 3000].map((v, z) => (
+              <button
+                key={z}
+                aria-pressed={z === deal}
+                onClick={() => setDeal(z)}
+              >
+                {z + 2}년 · {v}만원
+              </button>
+            ))}
+            <p>
+              경쟁 제안 미달 시 차감 없음 · 계약 기간은 기록용이며 만료 시 자동
+              이탈하지 않습니다.
+            </p>
+            {c.contracts?.map((v) => <p key={v}>{v}</p>)}
             <p>
               해당 포지션의 기존 선수는 2군 이동 · 2군 자리가 차면 영입 불가
             </p>
@@ -223,13 +291,18 @@ export function CareerPanel({
                 key={k}
                 disabled={
                   !!r ||
-                  s.funds < 1200 ||
+                  s.funds < [1200, 2000, 3000][deal] ||
                   !!c.bench[slots[k]] ||
                   c.signed.includes(k)
                 }
-                onClick={() => confirm(`${v} 영입?`) && send("fa", slots[k], k)}
+                onClick={() =>
+                  confirm(
+                    `${v} · ${deal + 2}년 ${[1200, 2000, 3000][deal]}만원 제안?`,
+                  ) && send(["fa", "fa3", "fa4"][deal], slots[k], k)
+                }
               >
-                {v} · {s.players[slots[k]].pos}
+                {v} · {s.players[slots[k]].pos}{" "}
+                {c.bids?.[k] ? `경쟁 ${c.bids[k]}만원` : ""}
               </button>
             ))}
           </>

@@ -142,3 +142,39 @@ test("operator quantities: exact limits, no overdraft or coercion", () => {
     assert.throws(() => itemBalance(1, d));
   assert.throws(() => itemBalance(Number.MAX_SAFE_INTEGER, 1));
 });
+
+import type { Save } from "./game";
+function play(a: Save, type: string, id = 0, focus = 0, v = 0.99) {
+  return apply(a, { type, id, focus, rev: a.rev }, () => v);
+}
+test("packs, collection cap, fusion and stale picks", () => {
+  const a = play({ ...s, funds: 3000 }, "pack10");
+  assert.equal(a.funds, 500);
+  const k = Object.keys(a.club!.cards)[0];
+  assert.equal(a.club!.cards[k], 10);
+  const n = play(play(a, "boost"), "merge");
+  assert.equal(n.club!.cards[k], 6);
+  assert.equal(n.club!.levels[k], 1);
+  assert.equal(n.club!.cards[k.replace("시즌", "올스타")], 1);
+  assert.throws(() => play(n, "boost", -1));
+  assert.throws(() => play(s, "pack10"));
+});
+test("failed FA bid stays fixed and charges only on success", () => {
+  const a = play({ ...s, funds: 4000 }, "fa", 5);
+  assert.equal(a.funds, 4000);
+  const c = play(a, "fa3", 5, 0, 0);
+  assert.equal(c.funds, 4000);
+  const d = play(c, "fa4", 5);
+  assert.equal(d.funds, 1000);
+  assert.equal(d.players[5].name, "김민혁");
+  assert.throws(() => play(d, "fa", 5));
+});
+test("gear reset vs guard protection and history", () => {
+  const a = play({ ...s, funds: 5000 }, "forge");
+  assert.equal(play(a, "forge").players[0].gear![0], 0);
+  const safe = play(play(a, "ticket"), "guard");
+  assert.equal(safe.players[0].gear![0], 1);
+  assert.equal(safe.club!.guards, 0);
+  assert.equal(safe.club!.forgeLog.length, 2);
+  assert.throws(() => play(a, "guard"));
+});
