@@ -1,5 +1,5 @@
 import { useState, useId } from "react";
-import { lineup, type Save } from "./functions/game";
+import { lineup, slotPositions, type Save } from "./functions/game";
 const spots = [
   [50, 88],
   [84, 59],
@@ -90,7 +90,7 @@ export function Defense({ s }: { s: Save }) {
               style={{ left: spots[k][0] + "%", top: spots[k][1] + "%" }}
             >
               <small>
-                {a.pos} · {a.ovr}
+                {slotPositions[id]} · {a.ovr}
               </small>
               <b>{a.name}</b>
             </button>
@@ -103,7 +103,9 @@ export function Defense({ s }: { s: Save }) {
       <div className="scout55" aria-live="polite">
         <strong>
           {p.name} ·{" "}
-          {idx >= 9 ? "선발투수" : `${order.indexOf(idx) + 1}번 ${p.pos}`}
+          {idx >= 9
+            ? "선발투수"
+            : `${order.indexOf(idx) + 1}번 ${slotPositions[idx]}`}
         </strong>
         <span>
           OVR {p.ovr}　체력 {p.energy ?? 100}{" "}

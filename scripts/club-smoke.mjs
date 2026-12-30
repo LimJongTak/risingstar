@@ -135,6 +135,18 @@ try {
   await navigate("league");
   const field = page.locator(".grass55 button");
   assert.equal(await field.count(), 9);
+  for (const [i, pos] of [
+    "포수",
+    "1루수",
+    "2루수",
+    "3루수",
+    "유격수",
+    "좌익수",
+    "중견수",
+    "우익수",
+    "선발",
+  ].entries())
+    assert.ok((await field.nth(i).innerText()).includes(pos));
   await field.first().click();
   await page.locator(".scout55").getByText(/포수/).waitFor();
   await page.locator(".def55>button").click();
