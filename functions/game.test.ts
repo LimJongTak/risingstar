@@ -255,3 +255,62 @@ test("archive 170 player records", () => {
   assert.equal(frozen.teams.flatMap((c) => c.players).length, 170);
   assert.equal(frozen.teams[0].bat[0].ab, n.league!.clubs[0].bat[0].ab);
 });
+
+import { ledger, deal } from "./payroll";
+import { awards } from "./awards";
+function offseason() {
+  let n: Save = structuredClone(s);
+  while ((n.league?.round ?? 0) < 144) n = play(n, "season", 7);
+  return play(n, "post");
+}
+test("multi-year renewal, invalid terms, automatic one-year and atomic billing", () => {
+  const a = offseason();
+  assert.throws(() => play(s, "renew", 0, 2));
+  assert.throws(() => play(a, "renew", 0, 4));
+  const n = play(a, "renew", 0, 3);
+  assert.throws(() => play(n, "renew", 0, 1));
+  const next = play(n, "next");
+  assert.equal(next.funds, n.funds - ledger(n).due);
+  assert.equal(next.players[0].deal?.until, 2030);
+  assert.equal(next.players[1].deal?.until, 2028);
+  assert.throws(() => play({ ...n, funds: 0 }, "next"));
+  assert.throws(() => play(next, "next"));
+});
+test("prepaid FA is not billed twice, even on legacy save", () => {
+  const a = play({ ...s, funds: 8000 }, "fa4", 5);
+  assert.equal(ledger(a).bill, ledger(s).bill);
+  delete a.players[5].deal;
+  assert.equal(deal(a, a.players[5]).until, 2030);
+  assert.equal(ledger(a).bill, ledger(s).bill);
+});
+test("qualification, ties, ERA and missing historical bases", () => {
+  const n = offseason(),
+    a = archive(n, allTeams(n));
+  const c = a.teams[0];
+  for (const b of c.bat.slice(0, 2))
+    Object.assign(b, { ab: 446, h: 223, bases: 300 });
+  Object.assign(c.bat[2], { ab: 1, h: 1, bb: 0 });
+  for (const club of a.teams)
+    for (const pitcher of club.pitch) pitcher.outs = 431;
+  Object.assign(c.pitch[0], { outs: 432, er: 16 });
+  const titles = awards(a);
+  assert.equal(titles[0].winners.length, 2);
+  assert.equal(titles[0].value, "0.500");
+  assert.equal(titles[6].value, "1.00");
+  for (const v of a.teams)
+    for (const b of v.bat) Reflect.deleteProperty(b, "bases");
+  assert.equal(awards(a)[5].value, "—");
+});
+
+test("over-cap levy and prepaid expiry", () => {
+  const n = offseason();
+  for (const p of n.players) p.deal = { salary: 400, until: 2029, paid: true };
+  const total = ledger(n);
+  assert.equal(total.total, 6800);
+  assert.equal(total.tax, 390);
+  assert.equal(total.bill, 0);
+  n.players[0].deal!.until = 2027;
+  const next = play(n, "next");
+  assert.equal(next.players[0].deal!.paid, false);
+  assert.equal(ledger(next).bill, next.players[0].deal!.salary);
+});

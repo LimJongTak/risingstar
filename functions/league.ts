@@ -18,6 +18,7 @@ export function newLeague() {
         ab: 0,
         h: 0,
         hr: 0,
+        bases: 0,
         rbi: 0,
         bb: 0,
         k: 0,
@@ -112,6 +113,7 @@ export function advance(
                     : v < odds.hr + odds.triple + 0.05
                       ? 2
                       : 1;
+              if (typeof b.bases === "number") b.bases += n;
               if (n === 4) b.hr++;
               // Bits 1..3 represent occupied bases; runners crossing home score.
               const shifted = (bases * 2 + 1) << n;

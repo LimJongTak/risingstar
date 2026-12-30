@@ -1,3 +1,4 @@
+import { Ceremony } from "./Winter";
 import { useState } from "react";
 import { type Save, teams, rosters } from "./functions/game";
 import { quote, bonuses, type Archive } from "./functions/front";
@@ -150,6 +151,7 @@ export default function FrontOffice({
             <h3>
               {a.year} 우승 · {teams[a.champ]}
             </h3>
+            <Ceremony data={a} />
             <select value={team} onChange={(e) => T(+e.target.value)}>
               {teams.map((v, i) => (
                 <option key={i} value={i}>

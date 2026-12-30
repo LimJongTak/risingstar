@@ -1,3 +1,4 @@
+import { negotiate, settle } from "./payroll";
 import { defaults } from "./live";
 import type { Save } from "./game";
 export const signings: Record<number, Record<number, string>> = {
@@ -26,6 +27,7 @@ import { bonuses, quote } from "./front";
 export function career() {
   return {
     year: 2027,
+    settlements: [] as string[],
     equipped: {} as Record<number, string>,
     levels: {} as Record<string, number>,
     latest: [] as string[],
@@ -124,8 +126,13 @@ export function action(
       " 교환 완료";
     return;
   }
+  if (type === "renew") {
+    negotiate(s, i, j);
+    return;
+  }
   if (type === "next") {
     check(c.champ >= 0);
+    settle(s);
     c.history.unshift(`${c.year} ${names[c.champ]} 우승`);
     c.history.length = Math.min(20, c.history.length);
     c.year++;
@@ -293,7 +300,13 @@ export function action(
       `${market[j]} · ${c.year}~${c.year + years - 1} · ${amount}만원 선납`,
     );
     c.bench[i] = p;
-    s.players[i] = { name: market[j], ovr: 70, pos: p.pos, xp: 0 };
+    s.players[i] = {
+      deal: { salary: amount / years, until: c.year + years - 1, paid: true },
+      name: market[j],
+      ovr: 70,
+      pos: p.pos,
+      xp: 0,
+    };
     if (c.equipped) delete c.equipped[i];
     c.signed.push(j);
     s.last = market[j] + " 영입";

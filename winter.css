@@ -1,0 +1,53 @@
+.winter {
+  min-width: 0;
+  margin: 16px 0;
+  line-height: 1.55;
+}
+.winter .honors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 162px), 1fr));
+  gap: 9px;
+}
+.winter .honors > div {
+  border-radius: 13px;
+  background: linear-gradient(140deg, #1d3548, #101829);
+  padding: 15px;
+  border: 1px solid #385365;
+}
+.winter strong {
+  font: 800 25px monospace;
+  color: #f9cd75;
+  display: block;
+  margin: 6px 0;
+}
+.winter summary {
+  cursor: pointer;
+  color: #bcf76b;
+  font-size: 13px;
+}
+.winter details {
+  font-size: 13px;
+}
+.salaryTable {
+  overflow: auto;
+  max-height: 440px;
+}
+.salaryTable table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+}
+.salaryTable :is(th, td) {
+  padding: 10px;
+  border-bottom: 1px solid #ffffff18;
+}
+.salaryTable th {
+  position: sticky;
+  top: 0;
+  background: #172639;
+  z-index: 1;
+}
+.salaryTable button {
+  font-size: 12px;
+  padding: 7px;
+}

@@ -1,4 +1,6 @@
 export type Athlete = {
+  deal?: { salary: number; until: number; paid: boolean };
+  renewal?: { salary: number; until: number; paid: boolean };
   playerId?: string;
   gear?: number[];
   hurt?: number;

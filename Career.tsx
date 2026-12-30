@@ -1,3 +1,6 @@
+import { Contracts, Ceremony } from "./Winter";
+import { archive } from "./functions/front";
+import { ledger } from "./functions/payroll";
 import { defaults } from "./functions/live";
 import { GearGallery } from "./GearGallery";
 import { useState } from "react";
@@ -43,17 +46,23 @@ export function CareerPanel({
       <p>
         2026.12.27 보도 기준 일부 실명 + 가상 선수 · 계약 및 능력치는 게임용
       </p>
-      {["선수 관리", "가을 야구", "강화 공방", "시즌 카드", "이적 시장"].map(
-        (v, k) => (
-          <button key={v} aria-pressed={tab === k} onClick={() => T(k)}>
-            {v}
-          </button>
-        ),
-      )}
+      {[
+        "선수 관리",
+        "가을 야구",
+        "강화 공방",
+        "시즌 카드",
+        "이적 시장",
+        "연봉·재계약",
+      ].map((v, k) => (
+        <button key={v} aria-pressed={tab === k} onClick={() => T(k)}>
+          {v}
+        </button>
+      ))}
       <fieldset
         disabled={busy}
         style={{ border: 0, padding: "16px 0", minWidth: 0 }}
       >
+        {tab === 5 && <Contracts s={s} go={send} />}
         {[0, 2, 4].includes(tab) && (
           <select
             aria-label="관리 선수"
@@ -103,10 +112,18 @@ export function CareerPanel({
                   <p key={v}>{v}</p>
                 ))}
                 <b>{teams[c.champ]} 우승</b>
+                {s.league?.round === 144 && (
+                  <Ceremony data={archive(s, clubs)} />
+                )}
+                <p>
+                  연봉 및 부담금 {ledger(s).due.toLocaleString()}만원 · 미협상
+                  선수는 1년 자동 연장
+                </p>
+                <button onClick={() => T(5)}>재계약 검토</button>
                 <button
                   onClick={() =>
                     confirm(
-                      "현재 시즌 개인 기록과 순위를 초기화하고 다음 시즌을 시작할까요?",
+                      `기록을 보관하고 ${ledger(s).due}만원 정산 후 다음 시즌으로 이동할까요? 미협상 선수는 자동 연장됩니다.`,
                     ) && send("next")
                   }
                 >
