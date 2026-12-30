@@ -47,7 +47,7 @@ export function CareerPanel({
     if (!busy) go(type, id, x);
   };
   return (
-    <section style={{ margin: "18px 0" }}>
+    <section className="bureau" style={{ margin: "18px 0" }}>
       <b>{c.year} · 구단 프런트</b>
       <p>
         2026.12.27 보도 기준 일부 실명 + 가상 선수 · 계약 및 능력치는 게임용

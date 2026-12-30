@@ -35,12 +35,10 @@ try {
     [1280, 5],
   ]) {
     await page.setViewportSize({ width, height: 844 });
-    const grid = await page
-      .locator(".clubs")
-      .evaluate((el) => ({
-        columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
-        fits: el.scrollWidth <= el.clientWidth,
-      }));
+    const grid = await page.locator(".clubs").evaluate((el) => ({
+      columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+      fits: el.scrollWidth <= el.clientWidth,
+    }));
     assert.deepEqual(grid, { columns, fits: true });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -79,6 +77,23 @@ try {
   );
   const enter = () => page.getByRole("button", { name: /로컬 시작/ }).click();
   await enter();
+  await page.locator(".clubPulse a").first().waitFor();
+  assert.equal(await page.locator(".clubPulse a").count(), 4);
+  for (const width of [1280, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.locator(".pitchers54 strong").count(), 2);
+    assert.ok(
+      await page
+        .locator(".fixture54,.clubPulse,.dock")
+        .evaluateAll(
+          (nodes) =>
+            nodes.length === 3 &&
+            nodes.every((n) => n.scrollWidth <= n.clientWidth + 1),
+        ),
+    );
+  }
+  assert.match(await page.locator(".gameNo").innerText(), /001/);
+
   await page
     .locator("article")
     .first()
@@ -108,6 +123,7 @@ try {
     await page.locator(".scrollLeague tbody .rankClub img").count(),
     10,
   );
+  assert.match(await page.locator(".gameNo").innerText(), /002/);
   const badges = page.locator("#match .duel img.team-emblem");
   assert.equal(await badges.count(), 2);
   await badges.evaluateAll((nodes) =>

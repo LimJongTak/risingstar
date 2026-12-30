@@ -641,3 +641,280 @@ body:has(.rs5) {
   width: 35%;
   accent-color: var(--shine);
 }
+
+/* 5.4 / Night game */
+body:has(.rs5) {
+  background:
+    radial-gradient(ellipse at 82% 0%, #153449 0%, transparent 52%), #060f19;
+  background-attachment: fixed;
+}
+.rs5 {
+  --lime: #c3ff68;
+  --ice: #95c8dc;
+  --stroke: #294254;
+  --ink: #091520;
+}
+.rs5 > header strong {
+  letter-spacing: -1px;
+}
+.rs5 > header strong:before {
+  content: "";
+  display: inline-block;
+  vertical-align: -1px;
+  width: 17px;
+  height: 17px;
+  transform: skew(-19deg);
+  margin-right: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lime) 0 4px,
+    transparent 4px 6px
+  );
+}
+.rs5 > section:not(.hero) {
+  background: linear-gradient(136deg, #142738, #0c1a26 70%);
+  border-top-color: #416176;
+}
+.rs5 .hero {
+  background:
+    linear-gradient(100deg, #071827 12%, #0b1f30da 48%, transparent 105%),
+    repeating-linear-gradient(122deg, #fff1 0 1px, transparent 1px 24px),
+    var(--club);
+}
+.rs5 .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 83% -5%, #ddfaff66, transparent 32%),
+    linear-gradient(0deg, #05122288, transparent 40%);
+}
+.rs5 .hero h1 em {
+  color: var(--lime);
+}
+.rs5 .hero > b,
+.gameNo,
+.bureau > b:first-child,
+.office > b:first-child {
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  font-size: 13px;
+  color: var(--lime);
+}
+.rs5 .franchise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.franchise .team-emblem {
+  width: clamp(54px, 8vw, 100px);
+  height: auto;
+}
+.rs5 #club h3 {
+  font-size: 15px;
+  color: #d4e7f7;
+}
+.rs5 .resultBar {
+  margin-bottom: 0;
+  max-width: 640px;
+  border-radius: 0 9px 9px 0;
+}
+.rs5 button.go {
+  background: linear-gradient(120deg, #daffa4, #a6f943);
+  box-shadow: 0 5px 19px #a8ff421a;
+  font-weight: 900;
+}
+.rs5 button.go:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.clubPulse {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.clubPulse a {
+  padding: 14px clamp(10px, 2vw, 26px);
+  text-decoration: none;
+  background: #102435;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.clubPulse a:hover {
+  border-color: var(--lime);
+}
+.clubPulse strong {
+  display: block;
+  color: white;
+  font-size: clamp(17px, 2vw, 25px);
+}
+.clubPulse a:first-child strong {
+  color: var(--lime);
+}
+.rs5 .dock a {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  color: #a2b9cb;
+}
+.rs5 .dock a[aria-current] {
+  background: #213948;
+  color: var(--lime);
+  box-shadow: inset 0 -2px var(--lime);
+}
+.rs5 #match.broadcast {
+  background:
+    radial-gradient(ellipse at top, #183852, transparent 78%), #081621;
+}
+.fixture54 {
+  margin-top: 20px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gameNo {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gameNo span {
+  letter-spacing: 0;
+  color: #abc7dc;
+}
+.pitchers54 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  position: relative;
+  text-align: center;
+}
+.pitchers54 > div {
+  border: 1px solid var(--stroke);
+  border-top: 3px solid var(--stripe);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #102435a1, #081521fa 74%), var(--stripe);
+  padding: 14px 4px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.pitchers54 small {
+  font-size: 11px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: 0.08em;
+}
+.pitchers54 strong {
+  font-size: clamp(15px, 2vw, 22px);
+}
+.pitchers54 span {
+  font-size: 13px;
+  color: #bbd2df;
+}
+.pitchers54 > b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) skew(-9deg);
+  padding: 5px 7px;
+  background: #091520;
+  border: 1px solid #345068;
+  border-radius: 7px;
+  font: 900 italic 16px Arial;
+}
+.fixture54 .go {
+  min-height: 50px;
+  margin: 0;
+}
+.rs5 .duel > div:not(.ahead) span {
+  color: #d4e0ea;
+}
+.rs5 .duel .ahead span {
+  text-shadow: 0 0 23px #baff6336;
+}
+.rs5 .scrollBox tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: #102332;
+  z-index: 1;
+}
+.rs5 .bureau > button[aria-pressed],
+.rs5 .office summary {
+  font-size: 14px;
+}
+.rs5 .bureau > button[aria-pressed="true"] {
+  background: #243f36;
+  color: var(--lime);
+}
+.rs5 .office summary {
+  cursor: pointer;
+  padding: 10px 2px;
+  font-weight: 800;
+}
+.rs5 .office details[open] > summary {
+  color: var(--lime);
+}
+.rs5 #training {
+  border-left: 4px solid var(--lime);
+  padding-left: 12px;
+  margin-top: 38px;
+}
+.rs5 .grid article:has(.fitness) {
+  background: linear-gradient(166deg, #112433ca, #0c1825 44%), var(--club);
+  border-top: 3px solid var(--club);
+}
+.rs5 .grid .fitness {
+  color: #bbefc8;
+}
+.rs5 .grid .fitness.low {
+  color: #ffb398;
+}
+@media (max-width: 760px) {
+  .rs5 .dock a {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .clubPulse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clubPulse a {
+    padding: 9px 13px;
+  }
+  .rs5 .hero .diamond {
+    opacity: 0.27;
+  }
+  .rs5 .duel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 38px;
+  }
+  .rs5 .duel > div,
+  .rs5 .duel > div:nth-child(2) {
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+    text-align: center;
+  }
+  .rs5 .duel strong {
+    font-size: 12px;
+  }
+  .rs5 .duel span {
+    font-size: 45px;
+  }
+  .rs5 .bureau > button[aria-pressed] {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .rs5 .strip {
+    font-size: 13px;
+  }
+  .rs5 .pitchers54 span {
+    font-size: 12px;
+  }
+}

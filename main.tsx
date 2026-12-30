@@ -158,7 +158,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>5.3.1 / CLUB</small>
+        <small>5.4 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -179,13 +179,13 @@ function App() {
       {notice && <section role="status">{notice}</section>}
       {err && <p role="alert">{err}</p>}
       {mode === "home" ? (
-        <section className="hero">
+        <section className="hero kickoff">
           <Diamond />
           <b>BASEBALL / CLUB MANAGER</b>
           <h1>
             내가 키운 선수로
             <br />
-            승리를 만들다.
+            <em>승리</em>를 만들다.
           </h1>
           <p>10개 구단 · 가상 선수단 · 144경기 정규시즌</p>
           <button
@@ -287,10 +287,13 @@ function App() {
               DAY {s.day} / {s.name} 구단주 ·{" "}
               {mode === "local" ? "로컬" : "계정"}
             </b>
-            <h1>{teams[s.team]}</h1>
+            <h1 className="franchise">
+              <Crest id={s.team} />
+              {teams[s.team]}
+            </h1>
             <h3>
               연습 경기 · {s.wins}승 {s.day - 1 - s.wins - s.draws}패 {s.draws}
-              무 · {s.funds.toLocaleString()}만원
+              무
             </h3>
             <button
               className="go"
@@ -303,6 +306,27 @@ function App() {
               {s.last}
             </p>
           </section>
+          <div className="clubPulse" aria-label="구단 현황">
+            {[
+              ["구단 자금", s.funds.toLocaleString() + "만원", "front"],
+              ["훈련 기회", s.actions + " / 3", "training"],
+              [
+                "체력 60 미만",
+                s.players.filter((p) => (p.energy ?? 100) < 60).length + "명",
+                "front",
+              ],
+              [
+                "부상 선수",
+                s.players.filter((p) => p.hurt).length + "명",
+                "front",
+              ],
+            ].map(([label, data, to]) => (
+              <a href={"#" + to} key={label}>
+                <small>{label} ↗</small>
+                <strong>{data}</strong>
+              </a>
+            ))}
+          </div>
           {mode === "cloud" && (
             <section>
               <b>보상함</b>
@@ -345,7 +369,17 @@ function App() {
                   <div className="athleteClub">
                     <Crest id={s.team} />
                     {teams[s.team]}
-                    <small>OVR</small>
+                    <small
+                      className={
+                        (p.energy ?? 100) < 60 || p.hurt
+                          ? "fitness low"
+                          : "fitness"
+                      }
+                    >
+                      {p.hurt
+                        ? `경상 ${p.hurt}경기`
+                        : `체력 ${p.energy ?? 100}`}
+                    </small>
                   </div>
                   <b>{p.ovr}</b>
                   <strong>
