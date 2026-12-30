@@ -518,3 +518,30 @@ test("season honors: ties, draft cohort, position, missing stats", () => {
       .every((x) => !x.winners.length),
   );
 });
+
+import { hallOfFame } from "./awards";
+test("hall deduplicates years and tracks a traded player without merging namesakes", () => {
+  const s = offseason(),
+    a = archive(s, allTeams(s));
+  const p = a.teams[0].players[0];
+  p.id = "stable";
+  p.name = "동명";
+  a.teams[1].players[0].id = null;
+  a.teams[1].players[0].name = "동명";
+  a.teams[0].bat[0].h = 500;
+  const b = structuredClone(a);
+  b.year++;
+  [b.teams[0], b.teams[1]] = [b.teams[1], b.teams[0]];
+  const h = hallOfFame([a, b, a]),
+    row = h.players.find((p) => p.key === "id:stable")!;
+  assert.equal(h.history.length, 2);
+  assert.equal(row.team, 1);
+  assert.equal(row.hits, 1000);
+  assert.equal(row.seasons, 2);
+  assert.equal(row.titles.filter((x) => x.includes("최다 안타")).length, 2);
+  assert.equal(
+    h.players.filter((p) => p.name === "동명" && !p.linked).length,
+    2,
+  );
+  assert.equal(hallOfFame([]).players.length, 0);
+});

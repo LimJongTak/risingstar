@@ -132,3 +132,68 @@ export function awards(a: Archive) {
     ),
   ];
 }
+
+// Only combine seasons with stable player identity. Legacy rows are season-scoped.
+export function hallOfFame(input: Archive[]) {
+  const years = [...new Map(input.map((a) => [a.year, a])).values()].sort(
+    (a, b) => b.year - a.year,
+  );
+  const roster = new Map<
+    string,
+    {
+      key: string;
+      name: string;
+      team: number;
+      linked: boolean;
+      seasons: number;
+      hits: number;
+      homers: number;
+      wins: number;
+      strikeouts: number;
+      titles: string[];
+    }
+  >();
+  const history = years.map((a) => {
+    const honors = awards(a);
+    a.teams.forEach((c, team) =>
+      c.players.forEach((p, slot) => {
+        const key = p.id ? "id:" + p.id : `slot:${a.year}:${team}:${slot}`;
+        const row = roster.get(key) ?? {
+          key,
+          name: p.name,
+          team,
+          linked: !!p.id,
+          seasons: 0,
+          hits: 0,
+          homers: 0,
+          wins: 0,
+          strikeouts: 0,
+          titles: [] as string[],
+        };
+        row.seasons++;
+        const bat = c.bat[slot],
+          arm = c.pitch[slot - 9];
+        row.hits += bat?.h ?? 0;
+        row.homers += bat?.hr ?? 0;
+        row.wins += arm?.w ?? 0;
+        row.strikeouts += arm?.k ?? 0;
+        for (const h of honors)
+          if (h.winners.some((w) => w.team === team && w.slot === slot))
+            row.titles.push(`${a.year} ${h.title}`);
+        roster.set(key, row);
+      }),
+    );
+    return {
+      year: a.year,
+      champ: a.champ,
+      mvp: honors.find((h) => h.title === "정규시즌 MVP")!.winners,
+    };
+  });
+  return {
+    history,
+    players: [...roster.values()].sort(
+      (a, b) =>
+        b.titles.length - a.titles.length || a.name.localeCompare(b.name, "ko"),
+    ),
+  };
+}

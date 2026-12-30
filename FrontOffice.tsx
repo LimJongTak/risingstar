@@ -1,4 +1,6 @@
 import { Ceremony } from "./Winter";
+import { hallOfFame } from "./functions/awards";
+import { archive } from "./functions/front";
 import { useState } from "react";
 import { type Save, teams, rosters } from "./functions/game";
 import { quote, bonuses, type Archive } from "./functions/front";
@@ -33,6 +35,11 @@ export default function FrontOffice({
   return (
     <section className="office">
       <b>구단 전략실</b>
+      <Hall
+        key={`${local}-${s.name}-${s.club?.year}-${s.club?.champ}`}
+        s={s}
+        local={local}
+      />
       <details>
         <summary>
           실전 카드 · 팀 컬러 {count}/3 {count >= 3 ? "활성" : ""}
@@ -183,5 +190,113 @@ export default function FrontOffice({
         )}
       </details>
     </section>
+  );
+}
+
+function Hall({ s, local }: { s: Save; local: boolean }) {
+  const [data, setData] = useState<ReturnType<typeof hallOfFame>>(),
+    [loading, setLoading] = useState(false),
+    [notice, setNotice] = useState(""),
+    [query, setQuery] = useState(""),
+    [metric, setMetric] = useState(0);
+  const stats = ["hits", "homers", "wins", "strikeouts"] as const;
+  async function load() {
+    if (loading) return;
+    setLoading(true);
+    setNotice("");
+    setData(undefined);
+    try {
+      const list: Archive[] = [],
+        missing: number[] = [];
+      if (s.club && s.club.champ >= 0 && s.league?.round === 144)
+        list.push(archive(s, rosters(s)));
+      const end = s.club?.year ?? 2027;
+      for (let year = end - 1; year >= Math.max(2027, end - 20); year--) {
+        try {
+          const a: Archive | undefined = local
+            ? JSON.parse(localStorage.getItem("rs.club.v1." + year) ?? "null")
+            : await (await import("./client")).season(year);
+          if (a?.year === year && a.teams.length === 10) list.push(a);
+          else missing.push(year);
+        } catch {
+          missing.push(year);
+        }
+      }
+      setData(hallOfFame(list));
+      if (missing.length)
+        setNotice("미보관 또는 조회 실패: " + missing.join(", "));
+    } catch {
+      setNotice("기록을 처리할 수 없습니다.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  const value = (p: ReturnType<typeof hallOfFame>["players"][number]) =>
+    metric === 0 ? p.titles.length : p[stats[metric - 1]];
+  const rows = (data?.players ?? [])
+    .filter((p) => p.name.includes(query.trim()) && value(p) > 0)
+    .sort((a, b) => value(b) - value(a));
+  return (
+    <details className="winter hall">
+      <summary>명예의 전당 · 역대 수상자와 통산 기록</summary>
+      <p>
+        최근 보관 20시즌과 우승팀이 확정된 현재 시즌을 집계합니다. ★는 3회 이상
+        수상자입니다. ID 없는 기록은 연도별로 분리합니다.
+      </p>
+      <button disabled={loading} onClick={load}>
+        {loading ? "집계 중…" : "명예의 전당 조회"}
+      </button>
+      <p role="status">{notice}</p>
+      {data &&
+        (data.history.length === 0 ? (
+          <p>한국시리즈 종료 후 첫 기록이 표시됩니다.</p>
+        ) : (
+          <>
+            <h3>우승과 MVP · {data.history.length}시즌</h3>
+            {data.history.map((h) => (
+              <p key={h.year}>
+                {h.year} · {teams[h.champ]} 우승 ／ MVP{" "}
+                {h.mvp.map((w) => w.name).join(", ") || "기록 없음"}
+              </p>
+            ))}
+            <select
+              aria-label="통산 기록 기준"
+              value={metric}
+              onChange={(e) => setMetric(+e.target.value)}
+            >
+              {["수상 횟수", "안타", "홈런", "승리", "탈삼진"].map(
+                (label, i) => (
+                  <option key={label} value={i}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </select>
+            <input
+              aria-label="명예의 전당 선수 검색"
+              placeholder="선수 이름 검색"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <p>집계된 시즌 기준 상위 10명 · 최근 소속</p>
+            {!rows.length && <p>일치하는 기록 없음</p>}
+            {rows.slice(0, 10).map((p) => (
+              <details key={p.key}>
+                <summary>
+                  {p.titles.length >= 3 ? "★ " : ""}
+                  {p.name} · {teams[p.team]} · {value(p)}
+                </summary>
+                <p>
+                  {p.seasons}시즌 {!p.linked ? "(ID 없음)" : ""} · 안타 {p.hits}{" "}
+                  / 홈런 {p.homers} / 승 {p.wins} / 탈삼진 {p.strikeouts}
+                </p>
+                {p.titles.map((title) => (
+                  <div key={title}>{title}</div>
+                ))}
+              </details>
+            ))}
+          </>
+        ))}{" "}
+    </details>
   );
 }
