@@ -1,0 +1,240 @@
+import { useState } from "react";
+import { teams, rosters, type Save } from "./functions/game";
+import {
+  backup,
+  career,
+  odds,
+  prices,
+  materials,
+  grades,
+  market,
+  slots,
+} from "./functions/career";
+export function CareerPanel({
+  s,
+  busy,
+  go,
+}: {
+  s: Save;
+  busy: boolean;
+  go: (t: string, id?: number, j?: number) => void;
+}) {
+  const [i, I] = useState(0),
+    [j, J] = useState(0),
+    [tab, T] = useState(0),
+    [guard, G] = useState(false);
+  const c = s.club ?? career(),
+    p = s.players[i],
+    r = s.league?.round ?? 0,
+    n = p.gear?.[j] ?? 0,
+    q = backup(s, i),
+    clubs = rosters(s);
+  const send = (type: string, id?: number, x?: number) => {
+    if (!busy) go(type, id, x);
+  };
+  return (
+    <section style={{ margin: "18px 0" }}>
+      <b>{c.year} · 구단 프런트</b>
+      <p>
+        2026.12.27 보도 기준 일부 실명 + 가상 선수 · 계약 및 능력치는 게임용
+      </p>
+      {["선수 관리", "가을 야구", "강화 공방", "시즌 카드", "이적 시장"].map(
+        (v, k) => (
+          <button key={v} aria-pressed={tab === k} onClick={() => T(k)}>
+            {v}
+          </button>
+        ),
+      )}
+      <fieldset
+        disabled={busy}
+        style={{ border: 0, padding: "16px 0", minWidth: 0 }}
+      >
+        {[0, 2, 4].includes(tab) && (
+          <select
+            aria-label="관리 선수"
+            style={{ padding: 12, fontSize: 16, maxWidth: "100%" }}
+            value={i}
+            onChange={(e) => {
+              I(+e.target.value);
+              G(false);
+            }}
+          >
+            {s.players.map((a, k) => (
+              <option key={k} value={k}>
+                {a.pos} · {a.name} / OVR {a.ovr}
+              </option>
+            ))}
+          </select>
+        )}
+        {tab === 0 && (
+          <>
+            <h3>
+              체력 {p.energy ?? 100} · {p.hurt ? `경상 ${p.hurt}경기` : "정상"}
+            </h3>
+            <p>
+              체력 60 미만 및 경상 시 경기력 감소 · 연습 경기로 체력 15 회복
+            </p>
+            <p>
+              2군 {q.name} · OVR {q.ovr}
+            </p>
+            <button disabled={!!r} onClick={() => send("swap", i)}>
+              1·2군 교체 · 개막 전만 가능
+            </button>
+          </>
+        )}
+        {tab === 1 && (
+          <>
+            <p>
+              상위 5팀 · 4위 1승 우선 → 준PO → PO → 한국시리즈 4선승. 전력 기반
+              일괄 시뮬레이션
+            </p>
+            {c.champ < 0 ? (
+              <button disabled={r !== 144} onClick={() => send("post")}>
+                포스트시즌 진행 ({r}/144)
+              </button>
+            ) : (
+              <>
+                {c.log.map((v) => (
+                  <p key={v}>{v}</p>
+                ))}
+                <b>{teams[c.champ]} 우승</b>
+                <button
+                  onClick={() =>
+                    confirm(
+                      "현재 시즌 개인 기록과 순위를 초기화하고 다음 시즌을 시작할까요?",
+                    ) && send("next")
+                  }
+                >
+                  다음 시즌
+                </button>
+              </>
+            )}
+            {c.history.map((v) => (
+              <p key={v}>{v}</p>
+            ))}
+          </>
+        )}
+        {tab === 2 && (
+          <>
+            <p>
+              부품 {c.parts}개 · 보호권 {c.guards}장
+            </p>
+            {(i < 9
+              ? ["타격 장갑", "배트", "헬멧", "스파이크", "수비 글러브"]
+              : ["투수 글러브", "그립 볼", "제구 밴드", "피칭 스파이크", "모자"]
+            ).map((v, k) => (
+              <button
+                key={v}
+                aria-pressed={j === k}
+                onClick={() => {
+                  J(k);
+                  G(false);
+                }}
+              >
+                {v} +{p.gear?.[k] ?? 0}
+              </button>
+            ))}
+            <h3>
+              {grades[n]} +{n}
+            </h3>
+            <button disabled={s.funds < 800} onClick={() => send("ticket")}>
+              보호권 구매 800만원
+            </button>
+            {n < 7 && (
+              <>
+                <p>
+                  {grades[n + 1]} 성공 {odds[n]}% · {prices[n]}만원 · 부품{" "}
+                  {materials[n]}개
+                </p>
+                <button
+                  disabled={!n || !c.guards}
+                  aria-pressed={guard && !!c.guards}
+                  onClick={() => G(!guard)}
+                >
+                  보호권 {guard && c.guards ? "사용" : "미사용"}
+                </button>
+                <button
+                  disabled={s.funds < prices[n] || c.parts < materials[n]}
+                  onClick={() => {
+                    const use = guard && c.guards && n;
+                    if (
+                      confirm(
+                        use
+                          ? "성공과 실패 모두 보호권 1장 차감 · 실패 시 단계 유지"
+                          : "실패하면 0강으로 초기화합니다. 도전할까요?",
+                      )
+                    ) {
+                      send(use ? "guard" : "forge", i, j);
+                      G(false);
+                    }
+                  }}
+                >
+                  강화 도전
+                </button>
+              </>
+            )}
+          </>
+        )}
+        {tab === 3 && (
+          <>
+            <p>수집 전용 · 시즌 75% / 올스타 20% / MVP 5%</p>
+            <button
+              disabled={s.funds < 250 || Object.keys(c.cards).length >= 500}
+              onClick={() => send("pack")}
+            >
+              1장 뽑기 · 250만원
+            </button>
+            {Object.entries(c.cards).map(([k, v]) => (
+              <p key={k}>
+                {k} × {v}
+              </p>
+            ))}
+          </>
+        )}
+        {tab === 4 && (
+          <>
+            <p>
+              시즌 개막 전 한정 · 동일 포지션 교환 · 상대 OVR이 4 이상 높으면
+              거절
+            </p>
+            {clubs.map((a, k) => {
+              const v = a.players[i],
+                d = v.ovr - p.ovr,
+                fee = 300 + Math.max(0, d) * 200;
+              return k === s.team ? null : (
+                <button
+                  key={k}
+                  disabled={!!r || d > 3 || s.funds < fee}
+                  onClick={() =>
+                    confirm(`${p.name} ↔ ${v.name} 장비 포함 교환?`) &&
+                    send("trade", i, k)
+                  }
+                >
+                  {teams[k]} {v.name} {v.ovr} · {fee}만원
+                </button>
+              );
+            })}
+            <h3>모의 FA · 1,200만원</h3>
+            <p>
+              해당 포지션의 기존 선수는 2군 이동 · 2군 자리가 차면 영입 불가
+            </p>
+            {market.map((v, k) => (
+              <button
+                key={k}
+                disabled={
+                  !!r ||
+                  s.funds < 1200 ||
+                  !!c.bench[slots[k]] ||
+                  c.signed.includes(k)
+                }
+                onClick={() => confirm(`${v} 영입?`) && send("fa", slots[k], k)}
+              >
+                {v} · {s.players[slots[k]].pos}
+              </button>
+            ))}
+          </>
+        )}
+      </fieldset>
+    </section>
+  );
+}

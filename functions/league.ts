@@ -2,7 +2,7 @@ import { ratings, thresholds } from "./skills";
 type Club = {
   order?: number[];
   rotation?: number[];
-  players: { ovr: number; skills?: number[] }[];
+  players: import("./skills").Athlete[];
 };
 export function newLeague() {
   return {
@@ -50,7 +50,21 @@ export function advance(
 ) {
   if (l.round >= 144) throw Error("시즌 종료");
   const profiles = clubs.map((c, j) =>
-    c.players.map((p, i) => ratings(p, j, i)),
+    c.players.map((p, i) =>
+      ratings(p, j, i).map((v, k) =>
+        Math.max(
+          20,
+          Math.min(
+            99,
+            v +
+              (p.gear?.[k] ?? 0) +
+              (p.gear?.[4] ?? 0) * 0.25 -
+              (p.hurt ? 12 : 0) -
+              Math.max(0, 60 - (p.energy ?? 100)) * 0.15,
+          ),
+        ),
+      ),
+    ),
   );
   for (const [away, home] of schedule(l.round)) {
     const runs = [0, 0],

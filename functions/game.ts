@@ -1,3 +1,4 @@
+import { career, action, signings, type Career } from "./career";
 import { advance, newLeague, type League } from "./league";
 import { train, labels, type Athlete } from "./skills";
 export const teams = [
@@ -26,10 +27,11 @@ export function start(team: number, name: string) {
       .map((pos, i) => ({
         pos,
         name:
+          signings[team][i] ??
           "김이박최한윤정강조송장임오권배전신"[(team + i) % 17] +
-          "지호 민재 도윤 서준 시우 태민 현준 예준 준수 건우 우진 정민 민호 승현 주원 지훈 동혁".split(
-            " ",
-          )[i],
+            "지호 민재 도윤 서준 시우 태민 현준 예준 준수 건우 우진 정민 민호 승현 주원 지훈 동혁".split(
+              " ",
+            )[i],
         ovr: 55 + ((i * 7 + team) % 16),
         xp: 0,
       }));
@@ -48,6 +50,7 @@ export function start(team: number, name: string) {
 }
 export type Save = ReturnType<typeof start> & {
   league?: League;
+  club?: Career;
   order?: number[];
   rotation?: number[];
 };
@@ -58,7 +61,12 @@ export function lineup(s: Save) {
   };
 }
 export function rosters(s: Save) {
-  return teams.map((_, i) => (i === s.team ? s : start(i, "감독")));
+  return teams.map((_, i) => {
+    if (i === s.team) return s;
+    const a = start(i, "감독");
+    a.players = a.players.map((p, j) => s.club?.other[i + "_" + j] ?? p);
+    return a;
+  });
 }
 export function apply(
   old: Save | undefined,
@@ -88,7 +96,29 @@ export function apply(
       end = Math.min(144, l.round + d.id);
     if (l.round >= 144) throw Error("시즌 종료");
     const count = end - l.round;
-    while (l.round < end) advance(l, clubs, s.team, random);
+    const c = (s.club ??= career());
+    c.parts += count * 2;
+    while (l.round < end) {
+      advance(l, clubs, s.team, random);
+      s.players.forEach((p, i) => {
+        const used =
+          i < 9 || i >= 14 || i === 9 + lineup(s).rotation[(l.round - 1) % 5];
+        p.energy = Math.min(
+          100,
+          Math.max(
+            0,
+            (p.energy ?? 100) +
+              (p.hurt || !used ? 12 : i >= 9 && i < 14 ? -35 : -3) +
+              (l.round % 6 === 0 ? 16 : 0),
+          ),
+        );
+        p.hurt = p.hurt
+          ? p.hurt - 1
+          : used && p.energy < 55 && random() < 0.03
+            ? 3
+            : 0;
+      });
+    }
     s.actions = 3;
     s.funds += 100 * count;
     s.last = `정규시즌 ${count}경기 · +${100 * count}만원 · 훈련 기회 회복`;
@@ -115,9 +145,13 @@ export function apply(
     if (a === b) s.draws++;
     const prize = a > b ? 150 : 90;
     s.last = `연습 경기 ${a} : ${b} · ${a > b ? "승리" : a === b ? "무승부" : "패배"} · +${prize}만원`;
+    s.players.forEach((p) => {
+      p.energy = Math.min(100, (p.energy ?? 100) + 15);
+      p.hurt = Math.max(0, (p.hurt ?? 0) - 1);
+    });
     s.day++;
     s.actions = 3;
     s.funds += prize;
-  } else throw Error("잘못된 요청입니다.");
+  } else action(s, d.type, d.id, d.focus, rosters(s), teams, random);
   return s;
 }

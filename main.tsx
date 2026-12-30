@@ -1,3 +1,4 @@
+import { CareerPanel } from "./Career";
 import { ratings, cost, potential, labels } from "./functions/skills";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -65,7 +66,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>03 / ALPHA</small>
+        <small>04 / PREVIEW</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -202,6 +203,7 @@ function App() {
             </button>
             <p role="status">{s.last}</p>
           </section>
+          <CareerPanel s={s} busy={busy} go={command} />
           <LeaguePanel s={s} busy={busy} command={command} />
           <h2>선수단 · 훈련 {s.actions}/3</h2>
           <p>
