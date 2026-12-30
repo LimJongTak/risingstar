@@ -1,3 +1,4 @@
+import { Crest } from "./Stadium";
 import { useState } from "react";
 import { lineup, rosters, teams, type Save } from "./functions/game";
 import {
@@ -181,13 +182,25 @@ export function LeaguePanel({
                     key={`${id}-${name}-${i}`}
                     className={id === s.team ? "myClub" : ""}
                   >
-                    <td>{Number.isFinite(v[col]) ? rank : "–"}</td>
                     <td>
-                      {name}{" "}
-                      {tab !== 0 && <small>{teams[id].split(" ")[0]}</small>}
+                      <b
+                        className="rankChip"
+                        data-place={Number.isFinite(v[col]) ? rank : 0}
+                      >
+                        {Number.isFinite(v[col]) ? rank : "–"}
+                      </b>
+                    </td>
+                    <td>
+                      <span className="rankClub">
+                        <Crest id={id} />
+                        {name}
+                        {tab !== 0 && <small>{teams[id].split(" ")[0]}</small>}
+                      </span>
                     </td>
                     {v.map((n, j) => (
-                      <td key={j}>{fmt(n, j)}</td>
+                      <td className={col === j ? "statHighlight" : ""} key={j}>
+                        {fmt(n, j)}
+                      </td>
                     ))}
                   </tr>
                 );

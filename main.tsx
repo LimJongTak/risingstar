@@ -7,12 +7,48 @@ import { CareerPanel } from "./Career";
 import { ratings, cost, potential, labels } from "./functions/skills";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { apply, teams, type Save } from "./functions/game";
+import { apply, start, teams, type Save } from "./functions/game";
 import "./style.css";
 import { LeaguePanel } from "./LeaguePanel";
 import { Crest, Diamond, Dock, Stadium, colors } from "./Stadium";
 import "./stadium.css";
 const key = "rs.club.v1";
+function ClubBrief({ id }: { id: number }) {
+  const roster = start(id, "미리보기").players;
+  const avg = (a: typeof roster) =>
+    (a.reduce((v, p) => v + p.ovr, 0) / a.length).toFixed(1);
+  return (
+    <div className="clubBrief" aria-live="polite">
+      <div className="briefTitle">
+        <Crest id={id} />
+        <div>
+          <small>선택 구단 · 기본 명단 기준</small>
+          <h3>{teams[id]}</h3>
+        </div>
+      </div>
+      <div className="briefStats">
+        {[roster, roster.slice(0, 9), roster.slice(9)].map((a, i) => (
+          <div key={i}>
+            <small>{["평균 OVR", "타자", "투수"][i]}</small>
+            <strong>{avg(a)}</strong>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary>
+          기본 선수 {roster.length}명 보기 · 온라인 명단과 다를 수 있습니다
+        </summary>
+        <div>
+          {roster.map((p, i) => (
+            <span key={i}>
+              {p.pos} · {p.name} <b>{p.ovr}</b>
+            </span>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
 function App() {
   const [mode, M] = useState("home"),
     [s, S] = useState<Save | null | undefined>(),
@@ -232,6 +268,7 @@ function App() {
               </button>
             ))}
           </div>
+          <ClubBrief id={team} />
           <p>선택한 구단은 시작 후 변경할 수 없습니다.</p>
           <button
             className="go"
@@ -305,6 +342,11 @@ function App() {
             {s.players.map((p, i) =>
               filter && filter !== (i < 9 ? 1 : 2) ? null : (
                 <article key={i}>
+                  <div className="athleteClub">
+                    <Crest id={s.team} />
+                    {teams[s.team]}
+                    <small>OVR</small>
+                  </div>
                   <b>{p.ovr}</b>
                   <strong>
                     {p.name} · {p.pos}

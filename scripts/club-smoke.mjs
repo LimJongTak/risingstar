@@ -12,25 +12,47 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:4180");
-  await page.getByRole('button',{name:/로컬 시작/}).click();
-  const marks = page.locator('.clubs img.team-emblem');
+  await page.getByRole("button", { name: /로컬 시작/ }).click();
+  const marks = page.locator(".clubs img.team-emblem");
   await marks.first().waitFor();
-  assert.equal(await marks.count(),10);
-  await marks.evaluateAll(nodes=>Promise.all(nodes.map(node=>node.decode())));
-  assert.equal(await marks.evaluateAll(nodes=>new Set(nodes.map(n=>n.src)).size),10);
-  const codes = ['HT','LG','SS','HH','LT','OB','SK','KT','NC','WO'];
-  assert.deepEqual(await marks.evaluateAll(nodes => nodes.map(n=>new URL(n.src).pathname)), codes.map(c=>`/emblems/${c}.png`));
-  for (const [width, columns] of [[390,2],[1280,5]]) {
-    await page.setViewportSize({width,height:844});
-    const grid = await page.locator('.clubs').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length, fits:el.scrollWidth<=el.clientWidth}));
-    assert.deepEqual(grid,{columns,fits});
+  assert.equal(await marks.count(), 10);
+  await marks.evaluateAll((nodes) =>
+    Promise.all(nodes.map((node) => node.decode())),
+  );
+  assert.equal(
+    await marks.evaluateAll((nodes) => new Set(nodes.map((n) => n.src)).size),
+    10,
+  );
+  const codes = ["HT", "LG", "SS", "HH", "LT", "OB", "SK", "KT", "NC", "WO"];
+  assert.deepEqual(
+    await marks.evaluateAll((nodes) =>
+      nodes.map((n) => new URL(n.src).pathname),
+    ),
+    codes.map((c) => `/emblems/${c}.png`),
+  );
+  for (const [width, columns] of [
+    [390, 2],
+    [1280, 5],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    const grid = await page
+      .locator(".clubs")
+      .evaluate((el) => ({
+        columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        fits: el.scrollWidth <= el.clientWidth,
+      }));
+    assert.deepEqual(grid, { columns, fits: true });
   }
-  await page.setViewportSize({width:390,height:844});
-  const kia = page.locator('.clubs button').first();
-  await kia.locator('img').evaluate(img=>img.dispatchEvent(new Event('error')));
-  await kia.locator('.crest').waitFor();
-  assert.equal(await kia.locator('.crest').textContent(),'KIA');
-  assert.equal(await marks.count(),9);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".clubs button").nth(2).click();
+  assert.match(await page.locator(".clubBrief").innerText(), /삼성 라이온즈/);
+  const kia = page.locator(".clubs button").first();
+  await kia
+    .locator("img")
+    .evaluate((img) => img.dispatchEvent(new Event("error")));
+  await kia.locator(".crest").waitFor();
+  assert.equal(await kia.locator(".crest").textContent(), "KIA");
+  assert.equal(await marks.count(), 9);
   await page.reload();
   // Previous version: 4/5 XP, no skills or focus fields.
   await page.evaluate(() =>
@@ -82,10 +104,20 @@ try {
     .getByRole("button", { name: "정규시즌 1경기 →", exact: true })
     .click();
   await page.getByRole("table", { name: "이닝별 전광판" }).waitFor();
-  const badges = page.locator('#match .duel img.team-emblem');
-  assert.equal(await badges.count(),2);
-  await badges.evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
-  assert.ok(await badges.evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width>0)));
+  assert.equal(
+    await page.locator(".scrollLeague tbody .rankClub img").count(),
+    10,
+  );
+  const badges = page.locator("#match .duel img.team-emblem");
+  assert.equal(await badges.count(), 2);
+  await badges.evaluateAll((nodes) =>
+    Promise.all(nodes.map((n) => n.decode())),
+  );
+  assert.ok(
+    await badges.evaluateAll((nodes) =>
+      nodes.every((n) => n.getBoundingClientRect().width > 0),
+    ),
+  );
   await page.getByRole("button", { name: "득점 다시보기" }).click();
   await page.getByRole("button", { name: "최종 결과" }).click();
   assert.equal(await page.locator("#match tbody tr").count(), 2);
@@ -103,6 +135,8 @@ try {
   await page.getByRole("button", { name: /1장 뽑기/ }).click();
   await page.locator(".pulls .crest52").waitFor();
   assert.equal(await page.locator(".pulls [data-rank]").count(), 1);
+  await page.locator(".pulls .cardFace img").first().waitFor();
+  await page.locator(".albumCard .cardFace img").first().waitFor();
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(
     await page

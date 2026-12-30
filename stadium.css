@@ -465,9 +465,179 @@ body:has(.rs5) {
   }
 }
 
-.team-emblem { display:block;object-fit:contain;filter:drop-shadow(0 3px 4px #0005);max-width:100%; }
-.clubs button {min-width:0; padding-inline:6px; word-break:keep-all;}
-.clubs button[aria-pressed=true] {background:linear-gradient(150deg,#2d4355,#142c37);box-shadow:inset 0 0 0 1px #beff66;}
-.duel .team-emblem {width:64px;height:auto;margin:auto;}
-@media(min-width:820px){.clubs{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:540px){.clubs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.duel .team-emblem{width:42px}}
+.team-emblem {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #0005);
+  max-width: 100%;
+}
+.clubs button {
+  min-width: 0;
+  padding-inline: 6px;
+  word-break: keep-all;
+}
+.clubs button[aria-pressed="true"] {
+  background: linear-gradient(150deg, #2d4355, #142c37);
+  box-shadow: inset 0 0 0 1px #beff66;
+}
+.duel .team-emblem {
+  width: 64px;
+  height: auto;
+  margin: auto;
+}
+@media (min-width: 820px) {
+  .clubs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .clubs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .duel .team-emblem {
+    width: 42px;
+  }
+}
+
+.clubBrief {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(125deg, var(--club), #101d31 65%);
+  padding: 18px;
+  border-radius: 16px;
+  margin-top: 18px;
+}
+.clubBrief h3 {
+  margin: 0;
+}
+.briefTitle,
+.briefStats,
+.rankClub,
+.athleteClub,
+.albumLevel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.briefStats {
+  gap: 20px;
+}
+.briefStats strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.clubBrief details {
+  width: 100%;
+}
+.clubBrief summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.clubBrief details div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.clubBrief details span {
+  background: #061629aa;
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 13px;
+}
+.clubBrief details b,
+.athleteClub small {
+  margin-left: auto;
+  float: right;
+  color: #c3ff80;
+}
+.clubs button[aria-pressed="true"] {
+  border-color: #c3ff80;
+}
+.clubs button[aria-pressed="true"] img {
+  filter: drop-shadow(0 3px 10px #ffffff42);
+}
+.rankClub img.team-emblem,
+.athleteClub img.team-emblem {
+  width: 37px;
+  height: 28px;
+}
+.rankClub {
+  white-space: nowrap;
+}
+.rankChip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 27px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.rankChip[data-place="1"] {
+  background: #ffdc76;
+  color: #473114;
+}
+.rankChip[data-place="2"] {
+  background: #c4d6ec;
+  color: #122334;
+}
+.rankChip[data-place="3"] {
+  background: #e29261;
+  color: #351c13;
+}
+.scrollLeague td.statHighlight {
+  background: #89d7ff13;
+  font-weight: 850;
+}
+.athleteClub {
+  grid-column: 1/-1;
+  font-size: 12px;
+  border-bottom: 1px solid #ffffff24;
+  padding-bottom: 6px;
+}
+.albumCard {
+  --shine: #92dfff;
+  box-shadow: inset 0 3px var(--shine);
+  text-align: center;
+  min-width: 0;
+}
+.albumCard[data-tier="2"] {
+  --shine: #ffde8a;
+}
+.albumCard[data-tier="1"] {
+  --shine: #d9aaff;
+}
+.cardFace {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cardFace .team-emblem {
+  margin: 12px auto 8px;
+  filter: drop-shadow(0 3px 8px #0009);
+}
+.cardFace strong {
+  display: block;
+  font-size: 21px;
+}
+.cardFace span {
+  font-size: 12px;
+  color: #e2edff;
+}
+.cardFace small,
+.albumLevel b {
+  color: var(--shine);
+  font-weight: 900;
+}
+.albumLevel {
+  justify-content: center;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.albumLevel progress {
+  width: 35%;
+  accent-color: var(--shine);
+}

@@ -1,4 +1,4 @@
-import { Pulls, Replay } from "./Stadium";
+import { CardFace, Pulls, Replay } from "./Stadium";
 import { feeQuote, stages } from "./functions/career";
 import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
@@ -457,6 +457,8 @@ export function CareerPanel({
                     mvp = k.includes(" MVP ");
                   return (
                     <div
+                      className="albumCard"
+                      data-tier={mvp ? 2 : k.includes(" 올스타 ") ? 1 : 0}
                       key={k}
                       style={{
                         borderRadius: 14,
@@ -464,10 +466,16 @@ export function CareerPanel({
                         background: `linear-gradient(135deg,${mvp ? "#825610" : k.includes(" 올스타 ") ? "#563780" : "#204977"},#0d1729)`,
                       }}
                     >
-                      <strong>
-                        {k} +{lvl}
-                      </strong>
-                      <p>보유 {v}장</p>
+                      <CardFace label={k} />
+                      <div className="albumLevel">
+                        <b>+{lvl}</b>
+                        <progress
+                          aria-label="카드 강화 단계"
+                          max={5}
+                          value={lvl}
+                        />
+                        보유 {v}장
+                      </div>
                       <button
                         disabled={v < 2 || lvl >= 5}
                         onClick={() => send("boost", id)}
