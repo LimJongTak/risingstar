@@ -659,3 +659,20 @@ test("October: independent box scores, series progression, resume, MVP and singl
   seed = 15;
   assert.deepEqual(step(a, 0).club!.october, ps);
 });
+
+test("October ties reach 15 innings; capped games preserve higher seed and series awards", () => {
+  const a = variedSeason();
+  const c = play(a, "post", 0, 0, 0.8).club!,
+    ps = c.october!;
+  assert.equal(c.champ, ps.seeds[0]);
+  assert.equal(ps.games.length, 11);
+  for (const game of ps.games) {
+    assert.deepEqual(
+      game.box.lines.map((x) => x.runs.length),
+      [15, 15],
+    );
+    assert.equal(game.winner, ps.seeds[game.stage]);
+  }
+  assert.ok(c.log.every((x) => x.includes("MVP ")));
+  assert.ok(c.log[3].endsWith(ps.mvp));
+});

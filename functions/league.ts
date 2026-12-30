@@ -116,9 +116,13 @@ export function advance(
     const runs = [0, 0],
       next = [0, 0],
       ids = [away, home];
-    for (let inning = 1; inning <= 9; inning++)
+    for (
+      let inning = 1;
+      inning <= 9 || (matchup && inning <= 15 && runs[0] === runs[1]);
+      inning++
+    )
       for (const side of [0, 1]) {
-        if (side === 1 && inning === 9 && runs[1] > runs[0]) break;
+        if (side === 1 && inning >= 9 && runs[1] > runs[0]) break;
         const offense = ids[side],
           defense = ids[1 - side],
           pitching = 1 - side,
@@ -136,8 +140,8 @@ export function advance(
             (inning > 6 && !stretch))
         )
           pi = 5;
-        if (pi >= 5 && inning >= 8)
-          pi = inning === 9 && lead > 0 && lead <= 3 ? 7 : 6;
+        if (pi >= 5 && pi !== 7 && inning >= 8)
+          pi = inning >= 9 && lead > 0 && lead <= 3 ? 7 : 6;
         const pitcher = l.clubs[defense].pitch[pi];
         if (inning === 1 || pi !== active[pitching]) {
           if (u.save) u.holds.push(active[pitching]);
@@ -184,7 +188,7 @@ export function advance(
           function score(id: number, hr = false) {
             if (
               id < 0 ||
-              (!hr && side === 1 && inning === 9 && runs[1] + scored > runs[0])
+              (!hr && side === 1 && inning >= 9 && runs[1] + scored > runs[0])
             )
               return;
             const runner = lineupStats[id];
@@ -217,7 +221,7 @@ export function advance(
                   : v < odds.hr + odds.triple + 0.05
                     ? 2
                     : 1;
-            if (side === 1 && inning === 9 && n < 4) {
+            if (side === 1 && inning >= 9 && n < 4) {
               const decisive = bases.filter((x) => x >= 0).reverse()[
                 runs[0] - runs[1]
               ];
@@ -279,7 +283,7 @@ export function advance(
           runs[side] += scored;
           b.rbi += scored;
           pitcher.er += scored;
-          if (side === 1 && inning === 9 && runs[1] > runs[0]) break;
+          if (side === 1 && inning >= 9 && runs[1] > runs[0]) break;
         }
       }
     if (matchup || ids.includes(user))

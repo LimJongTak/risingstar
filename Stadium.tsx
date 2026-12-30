@@ -122,17 +122,18 @@ export function Dock() {
 }
 type Box = NonNullable<League["box"]>;
 export function Replay({ box, s }: { box: Box; s: Save }) {
-  const [step, set] = useState(9),
+  const end = Math.max(9, ...box.lines.map((x) => x.runs.length));
+  const [step, set] = useState(end),
     [auto, play] = useState(false);
   useEffect(() => {
     if (!auto) return;
-    if (step >= 9) {
+    if (step >= end) {
       play(false);
       return;
     }
     const timer = setTimeout(() => set(step + 1), 1150);
     return () => clearTimeout(timer);
-  }, [auto, step]);
+  }, [auto, step, end]);
   const clubs = rosters(s),
     totals = box.lines.map((v) =>
       v.runs.slice(0, step).reduce((a, b) => a + b, 0),
@@ -148,13 +149,19 @@ export function Replay({ box, s }: { box: Box; s: Save }) {
             <span>{totals[i]}</span>
           </div>
         ))}
-        <small>{step === 9 ? "FINAL" : step + "회"}</small>
+        <small>{step === end ? "FINAL" : step + "회"}</small>
       </div>
       <div className="scrollBox">
         <table aria-label="이닝별 전광판">
           <thead>
             <tr>
-              {["팀", 1, 2, 3, 4, 5, 6, 7, 8, 9, "R", "H", "BB"].map((v) => (
+              {[
+                "팀",
+                ...Array.from({ length: end }, (_, i) => i + 1),
+                "R",
+                "H",
+                "BB",
+              ].map((v) => (
                 <th key={v}>{v}</th>
               ))}
             </tr>
@@ -163,7 +170,7 @@ export function Replay({ box, s }: { box: Box; s: Save }) {
             {box.lines.map((line, i) => (
               <tr key={i}>
                 <th>{teams[box.teams[i]].split(" ")[0]}</th>
-                {Array.from({ length: 9 }, (_, k) => (
+                {Array.from({ length: end }, (_, k) => (
                   <td
                     key={k}
                     className={k < step && line.runs[k] ? "scoreRun" : ""}
@@ -172,8 +179,8 @@ export function Replay({ box, s }: { box: Box; s: Save }) {
                   </td>
                 ))}
                 <td>{totals[i]}</td>
-                <td>{step === 9 ? line.hits : "–"}</td>
-                <td>{step === 9 ? line.bb : "–"}</td>
+                <td>{step === end ? line.hits : "–"}</td>
+                <td>{step === end ? line.bb : "–"}</td>
               </tr>
             ))}
           </tbody>
@@ -181,16 +188,16 @@ export function Replay({ box, s }: { box: Box; s: Save }) {
       </div>
       <button
         onClick={() => {
-          if (step === 9) set(0);
+          if (step === end) set(0);
           play(!auto);
         }}
       >
-        {auto ? "일시정지" : step === 9 ? "득점 다시보기" : "이어서 보기"}
+        {auto ? "일시정지" : step === end ? "득점 다시보기" : "이어서 보기"}
       </button>
       <button
         onClick={() => {
           play(false);
-          set(9);
+          set(end);
         }}
       >
         최종 결과

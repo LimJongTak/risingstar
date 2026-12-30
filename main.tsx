@@ -122,7 +122,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>5.3 / CLUB</small>
+        <small>5.3.1 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
