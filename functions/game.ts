@@ -48,12 +48,24 @@ export function start(team: number, name: string) {
     last: "첫 경기를 준비하세요.",
   };
 }
+import type { RecordRow } from "./master";
 export type Save = ReturnType<typeof start> & {
+  master?: RecordRow[];
   league?: League;
   club?: Career;
   order?: number[];
   rotation?: number[];
 };
+export function seedRoster(s: Save, rows: RecordRow[]) {
+  for (const row of rows)
+    if (row.team === s.team)
+      Object.assign(s.players[row.slot], {
+        playerId: row.id,
+        name: row.name,
+        ovr: row.ovr,
+      });
+  return s;
+}
 export function lineup(s: Save) {
   return {
     order: s.order ?? [0, 1, 2, 3, 4, 5, 6, 7, 8],
@@ -63,7 +75,7 @@ export function lineup(s: Save) {
 export function rosters(s: Save) {
   return teams.map((_, i) => {
     if (i === s.team) return s;
-    const a = start(i, "감독");
+    const a = seedRoster(start(i, "감독"), s.master ?? []);
     a.players = a.players.map((p, j) => s.club?.other[i + "_" + j] ?? p);
     return a;
   });

@@ -1,4 +1,5 @@
 export type Athlete = {
+  playerId?: string;
   gear?: number[];
   hurt?: number;
   energy?: number;

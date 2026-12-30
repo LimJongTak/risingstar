@@ -178,3 +178,23 @@ test("gear reset vs guard protection and history", () => {
   assert.equal(safe.club!.forgeLog.length, 2);
   assert.throws(() => play(a, "guard"));
 });
+
+import { seedRoster, rosters as allTeams } from "./game";
+import { updateRoster } from "./master";
+test("catalog ID uniqueness, transfer, snapshot and opponent", () => {
+  const p = {
+    id: "P12345",
+    team: 1,
+    slot: 4,
+    name: "테스트",
+    ovr: 78,
+    source: "https://www.koreabaseball.com/",
+  };
+  const rows = updateRoster([], p);
+  assert.throws(() => updateRoster(rows, { ...p, id: "P11111" }));
+  assert.throws(() => updateRoster(rows, { ...p, team: 10 }));
+  const next = updateRoster(rows, { ...p, team: 0 });
+  assert.equal(next.length, 1);
+  assert.equal(allTeams({ ...s, master: rows })[1].players[4].name, p.name);
+  assert.equal(seedRoster(structuredClone(s), next).players[4].playerId, p.id);
+});

@@ -3,6 +3,7 @@ import { ops, logout, google } from "./client";
 import { teams } from "./functions/game";
 import "./admin.css";
 const help =
+  "roster · player P12345 구단번호 슬롯 이름 OVR KBO주소 사유 · removeplayer P12345 사유 (구단 0~9, 타자 0~8, 선발 9~13, 불펜 14~16, 신규 게임만 반영) / " +
   "status · 저장 수 / show UID · 구단 조회 / adjust UID 금액 사유 · 자금 조정(만원) / logs · 최근 30건 / clear · find 닉네임 · parts|guards UID 수량 사유 · block|unblock|backup|restore UID 사유 · notice|maintenance on|off 사유 · config";
 export function Admin() {
   const [lines, set] = useState([help]),
@@ -27,6 +28,35 @@ export function Admin() {
     const out = (s: string) => set((v) => [...v.slice(-59), s]);
     out("rs > " + line);
     try {
+      if (["player", "removeplayer", "roster"].includes(cmd)) {
+        const snapshot = (await ops({ cmd: "roster" })).data as any;
+        if (cmd === "roster") {
+          out(JSON.stringify(snapshot, null, 2));
+          return;
+        }
+        const [slot, name, ovr, source, ...why] = rest;
+        const data =
+          cmd === "player"
+            ? {
+                row: {
+                  id: uid,
+                  team: Number(n),
+                  slot: Number(slot),
+                  name,
+                  ovr: Number(ovr),
+                  source,
+                },
+                reason: why.join(" "),
+              }
+            : { reason: [n, ...rest].join(" ") };
+        if (confirm(`선수 원본 변경 (신규 게임만 적용)\n${line}`))
+          out(
+            JSON.stringify(
+              (await ops({ cmd, uid, rev: snapshot.revision, ...data })).data,
+            ),
+          );
+        return;
+      }
       if (cmd === "logout") {
         await logout();
         history.current = [];

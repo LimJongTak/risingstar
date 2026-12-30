@@ -3,6 +3,8 @@ import { getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { career } from "./career";
 import { apply, Save } from "./game";
+import { seedRoster } from "./game";
+import { updateRoster, type RecordRow } from "./master";
 initializeApp();
 export const manageClub = onCall(
   { region: "asia-northeast3", maxInstances: 3 },
@@ -24,6 +26,12 @@ export const manageClub = onCall(
       const old = (await tx.get(ref)).data() as Save | undefined;
       try {
         const next = apply(old, req.data);
+        if (!old) {
+          const rows: RecordRow[] =
+            (await tx.get(db.doc("catalog/active"))).get("rows") ?? [];
+          next.master = rows;
+          seedRoster(next, rows);
+        }
         tx.set(ref, next);
         tx.set(db.collection("activity").doc(ref.id), { last: Date.now() });
       } catch (err) {
@@ -54,6 +62,44 @@ export const operations = onCall(
       logs = db.collection("adminLogs");
     const { cmd, uid, delta, reason, rev } = req.data ?? {};
     const config = db.doc("operations/live");
+    if (cmd === "roster" || cmd === "player" || cmd === "removeplayer") {
+      const ref = db.doc("catalog/active");
+      return db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref),
+          rows: RecordRow[] = snap.get("rows") ?? [],
+          revision: number = snap.get("revision") ?? 0;
+        if (cmd === "roster") return { revision, rows };
+        if (
+          revision !== rev ||
+          typeof reason !== "string" ||
+          reason.trim().length < 4 ||
+          reason.length > 120
+        )
+          throw new HttpsError("failed-precondition", "버전 또는 사유 확인");
+        let updated: RecordRow[];
+        try {
+          updated =
+            cmd === "player"
+              ? updateRoster(rows, req.data.row)
+              : rows.filter((p) => p.id !== uid);
+          if (cmd === "removeplayer" && updated.length === rows.length)
+            throw Error("등록 ID 없음");
+        } catch (e) {
+          throw new HttpsError("invalid-argument", String(e));
+        }
+        const id = cmd === "player" ? req.data.row.id : uid;
+        tx.set(ref, { revision: revision + 1, rows: updated });
+        tx.create(logs.doc(), {
+          actor,
+          cmd,
+          reason,
+          before: rows.find((r) => r.id === id) ?? null,
+          after: updated.find((r) => r.id === id) ?? null,
+          time: FieldValue.serverTimestamp(),
+        });
+        return { revision: revision + 1, count: updated.length };
+      });
+    }
     if (cmd === "find") {
       if (typeof uid !== "string" || !uid || uid.length > 12)
         throw new HttpsError("invalid-argument", "닉네임 입력");
