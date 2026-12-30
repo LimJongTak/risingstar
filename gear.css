@@ -1,0 +1,58 @@
+.gearWall {
+  margin: 18px 0;
+  text-align: center;
+}
+.compareGear,
+.gearSteps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px auto;
+  max-width: 480px;
+}
+.gearSteps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gearSteps button {
+  margin: 0;
+  padding: 3px;
+}
+.gearTile {
+  display: grid;
+  position: relative;
+  place-items: center;
+  aspect-ratio: 1;
+  background-color: #0a1624;
+  background-size: 800% 900%;
+  border-radius: 12px;
+  border: 1px solid #335671;
+}
+.gearTile b {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: #05121ddd;
+  padding: 1px 6px;
+  border-radius: 7px;
+}
+.gearWall summary {
+  cursor: pointer;
+}
+.gearZoom {
+  max-width: 336px;
+  margin: auto;
+}
+.compareGear > div {
+  animation: revealGear 0.4s ease-out;
+}
+@keyframes revealGear {
+  from {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compareGear > div {
+    animation: none;
+  }
+}

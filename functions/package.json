@@ -1,0 +1,20 @@
+{
+  "name": "game",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test lib/game.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "13",
+    "firebase-functions": "7"
+  },
+  "devDependencies": {
+    "typescript": "5",
+    "@types/node": "24"
+  }
+}
