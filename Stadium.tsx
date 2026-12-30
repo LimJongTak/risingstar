@@ -121,7 +121,7 @@ export function Dock() {
   );
 }
 type Box = NonNullable<League["box"]>;
-function Replay({ box, s }: { box: Box; s: Save }) {
+export function Replay({ box, s }: { box: Box; s: Save }) {
   const [step, set] = useState(9),
     [auto, play] = useState(false);
   useEffect(() => {

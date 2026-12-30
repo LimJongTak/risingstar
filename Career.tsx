@@ -1,5 +1,5 @@
-import { Pulls } from "./Stadium";
-import { feeQuote } from "./functions/career";
+import { Pulls, Replay } from "./Stadium";
+import { feeQuote, stages } from "./functions/career";
 import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
 import { archive } from "./functions/front";
@@ -41,6 +41,7 @@ export function CareerPanel({
     n = p.gear?.[j] ?? 0,
     q = backup(s, i),
     clubs = rosters(s);
+  const ps = c.october;
   const fx = c.forgeEffect;
   const send = (type: string, id?: number, x?: number) => {
     if (!busy) go(type, id, x);
@@ -106,19 +107,156 @@ export function CareerPanel({
         {tab === 1 && (
           <>
             <p>
-              상위 5팀 · 4위 1승 우선 → 준PO → PO → 한국시리즈 4선승. 전력 기반
-              일괄 시뮬레이션
+              상위 5팀 · 와일드카드 4위 1승 우선 → 준PO·PO 3선승 → 한국시리즈
+              4선승. 9회 동점은 상위 시드에 1승을 부여합니다.
             </p>
-            {c.champ < 0 ? (
-              <button disabled={r !== 144} onClick={() => send("post")}>
-                포스트시즌 진행 ({r}/144)
-              </button>
-            ) : (
+            {ps && (
               <>
+                <h3>
+                  {c.champ < 0
+                    ? `${stages[ps.stage]} · ${teams[ps.seeds[ps.stage]]} ${ps.high} : ${ps.low} ${teams[ps.challenger]}`
+                    : `🏆 ${teams[c.champ]} 우승`}
+                </h3>
+                {ps.mvp && (
+                  <div className="spark52" data-outcome="legend">
+                    <strong>★ 한국시리즈 MVP · {ps.mvp}</strong>
+                  </div>
+                )}
                 {c.log.map((v) => (
                   <p key={v}>{v}</p>
                 ))}
-                <b>{teams[c.champ]} 우승</b>
+                <details>
+                  <summary>포스트시즌 개인 기록 · 정규시즌 제외</summary>
+                  {ps.seeds.map((id) => {
+                    const club = ps.stats.clubs[id];
+                    return (
+                      <details key={id}>
+                        <summary>
+                          {teams[id]} · {club.w + club.l + club.d}경기
+                        </summary>
+                        <div className="scrollBox">
+                          <table>
+                            <thead>
+                              <tr>
+                                {[
+                                  "타자",
+                                  "타수",
+                                  "안타",
+                                  "홈런",
+                                  "타점",
+                                  "도루",
+                                ].map((k) => (
+                                  <th key={k}>{k}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {club.bat.map((p, i) => (
+                                <tr key={i}>
+                                  <td>{clubs[id].players[i].name}</td>
+                                  <td>{p.ab}</td>
+                                  <td>{p.h}</td>
+                                  <td>{p.hr}</td>
+                                  <td>{p.rbi}</td>
+                                  <td>{p.sb}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                          <table>
+                            <thead>
+                              <tr>
+                                {[
+                                  "투수",
+                                  "이닝",
+                                  "자책",
+                                  "삼진",
+                                  "승",
+                                  "세이브",
+                                ].map((k) => (
+                                  <th key={k}>{k}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {club.pitch.map((p, i) => (
+                                <tr key={i}>
+                                  <td>{clubs[id].players[i + 9].name}</td>
+                                  <td>
+                                    {Math.floor(p.outs / 3)}.{p.outs % 3}
+                                  </td>
+                                  <td>{p.er}</td>
+                                  <td>{p.k}</td>
+                                  <td>{p.w}</td>
+                                  <td>{p.save}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </details>
+                    );
+                  })}
+                </details>
+                <details key={ps.games.length}>
+                  <summary>
+                    경기별 전광판 · 다시보기 ({ps.games.length})
+                  </summary>
+                  {ps.games
+                    .slice()
+                    .reverse()
+                    .map(({ stage, box, winner }, idx) => (
+                      <details key={idx}>
+                        <summary>
+                          {stages[stage]} ·{" "}
+                          {box.teams
+                            .map(
+                              (id, i) =>
+                                teams[id] +
+                                " " +
+                                box.lines[i].runs.reduce((a, b) => a + b, 0),
+                            )
+                            .join(" : ")}{" "}
+                          · {teams[winner]} 승
+                        </summary>
+                        <Replay box={box} s={s} />
+                      </details>
+                    ))}
+                </details>
+              </>
+            )}
+            {c.champ < 0 ? (
+              <>
+                <button
+                  disabled={busy || r !== 144}
+                  onClick={() => send("post", 1)}
+                >
+                  포스트시즌 1경기 {r < 144 ? `(${r}/144)` : ""}
+                </button>
+                <button
+                  disabled={busy || r !== 144}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "한국시리즈 종료까지 남은 경기를 모두 진행할까요?",
+                      )
+                    )
+                      send("post", 0);
+                  }}
+                >
+                  남은 경기 일괄 진행
+                </button>
+              </>
+            ) : (
+              <>
+                {!ps && (
+                  <>
+                    <b>{teams[c.champ]} 우승</b>
+                    {c.log.map((v) => (
+                      <p key={v}>{v}</p>
+                    ))}
+                  </>
+                )}
                 {s.league?.round === 144 && (
                   <Ceremony data={archive(s, clubs)} />
                 )}

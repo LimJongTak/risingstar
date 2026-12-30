@@ -5,6 +5,7 @@ export function archive(s: Save, clubs: Save[]) {
   return {
     year: s.club.year,
     champ: s.club.champ,
+    ...(s.club.october ? { october: s.club.october } : {}),
     teams: s.league.clubs.map((c, i) => ({
       ...c,
       players: clubs[i].players.map((p) => ({

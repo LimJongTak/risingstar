@@ -639,6 +639,7 @@ test("October: independent box scores, series progression, resume, MVP and singl
   assert.equal(ps.stats.round, ps.games.length);
   assert.equal(ps.games.at(-1)!.winner, c.champ);
   assert.ok(ps.mvp);
+  assert.deepEqual(archive(n, allTeams(n)).october, ps);
   assert.equal(n.funds, a.funds + (c.champ === a.team ? 5000 : 0));
   assert.throws(() => step(n, 1));
   assert.equal(play(n, "next").club!.october, null);
