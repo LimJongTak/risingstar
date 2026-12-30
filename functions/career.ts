@@ -3,18 +3,7 @@ import { rollover, selectRookie, type Development } from "./lifecycle";
 import { negotiate } from "./payroll";
 import { defaults } from "./live";
 import type { Save } from "./game";
-export const signings: Record<number, Record<number, string>> = {
-  0: { 0: "김태군", 7: "홍창기" },
-  1: { 3: "박민", 4: "박지훈" },
-  2: { 3: "전병우", 9: "원태인", 14: "박시후" },
-  3: { 14: "박상원" },
-  4: {},
-  5: { 0: "박동원", 6: "정수빈", 7: "배정대", 8: "양의지" },
-  6: { 1: "오태곤", 5: "구자욱", 6: "최지훈", 9: "문승원" },
-  7: { 0: "김기연", 2: "김상수", 5: "천현재" },
-  8: {},
-  9: { 6: "김호령" },
-};
+import {freeAgents,identity,squads} from "./kbo";
 // Fictional compensation tiers; not a claim about real KBO registrations.
 export function feeQuote(index: number) {
   const tier = ["C", "B", "B", "A", "A", "B", "C"][index];
@@ -25,15 +14,7 @@ export function feeQuote(index: number) {
     cash: salary * (tier === "A" ? 3 : tier === "B" ? 2 : 1.5),
   };
 }
-export const market = [
-  "김민혁",
-  "오윤석",
-  "김민수",
-  "한승혁",
-  "최재훈",
-  "권희동",
-  "박치국",
-];
+export const market=freeAgents.map(id=>identity(id).name);
 export const slots = [5, 2, 14, 15, 0, 7, 14];
 import { advance, newLeague, type League } from "./league";
 export const stages = ["한국시리즈", "PO", "준PO", "WC"];
@@ -106,7 +87,7 @@ export const grades = [
 export function backup(s: Save, i: number) {
   return (
     s.club?.bench[i] ?? {
-      name: `유망주 ${i + 1}`,
+      ...identity(squads[s.team][17+i]),
       pos: s.players[i].pos,
       ovr: 53 + (i % 9),
       xp: 0,
@@ -401,7 +382,7 @@ export function action(
     c.bench[i] = p;
     s.players[i] = {
       deal: { salary: amount / years, until: c.year + years - 1, paid: true },
-      name: market[j],
+      ...identity(freeAgents[j]),
       ovr: 70,
       pos: p.pos,
       xp: 0,

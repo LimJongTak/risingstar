@@ -1,4 +1,4 @@
-import { Pulls, Replay } from "./Stadium";
+import { CardFace, Pulls, Replay } from "./Stadium";
 import { feeQuote, stages } from "./functions/career";
 import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
@@ -41,16 +41,33 @@ export function CareerPanel({
     n = p.gear?.[j] ?? 0,
     q = backup(s, i),
     clubs = rosters(s);
+  function cardSlot(k: string) {
+    const pid = c.cardIds?.[k];
+    if (pid) {
+      for (const club of clubs) {
+        const idx = club.players.findIndex((a) => a.playerId === pid);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+    const label = k.split(" · ")[1] ?? "";
+    const team = teams.findIndex((n) => label.startsWith(n + " "));
+    if (team < 0) return -1;
+    const match = clubs[team].players
+      .map((p, i) => (p.name === label.slice(teams[team].length + 1) ? i : -1))
+      .filter((i) => i >= 0);
+    return match.length === 1 ? match[0] : -1;
+  }
   const ps = c.october;
   const fx = c.forgeEffect;
   const send = (type: string, id?: number, x?: number) => {
     if (!busy) go(type, id, x);
   };
   return (
-    <section style={{ margin: "18px 0" }}>
+    <section className="bureau" style={{ margin: "18px 0" }}>
       <b>{c.year} · 구단 프런트</b>
       <p>
-        2026.12.27 보도 기준 일부 실명 + 가상 선수 · 계약 및 능력치는 게임용
+        2026 KBO 등록 자료 기반 · 배치·FA·계약·능력치는 게임 설정
       </p>
       {[
         "선수 관리",
@@ -414,7 +431,11 @@ export function CareerPanel({
               10장 · {rules.price * 10}만원
             </button>
             {c.latest?.length ? (
-              <Pulls key={c.packRev ?? c.latest.join()} cards={c.latest} />
+              <Pulls
+                key={c.packRev ?? c.latest.join()}
+                cards={c.latest}
+                slot={cardSlot}
+              />
             ) : (
               <p>최근 뽑기 기록 없음</p>
             )}
@@ -457,6 +478,8 @@ export function CareerPanel({
                     mvp = k.includes(" MVP ");
                   return (
                     <div
+                      className="albumCard"
+                      data-tier={mvp ? 2 : k.includes(" 올스타 ") ? 1 : 0}
                       key={k}
                       style={{
                         borderRadius: 14,
@@ -464,10 +487,16 @@ export function CareerPanel({
                         background: `linear-gradient(135deg,${mvp ? "#825610" : k.includes(" 올스타 ") ? "#563780" : "#204977"},#0d1729)`,
                       }}
                     >
-                      <strong>
-                        {k} +{lvl}
-                      </strong>
-                      <p>보유 {v}장</p>
+                      <CardFace label={k} slot={cardSlot(k)} />
+                      <div className="albumLevel">
+                        <b>+{lvl}</b>
+                        <progress
+                          aria-label="카드 강화 단계"
+                          max={5}
+                          value={lvl}
+                        />
+                        보유 {v}장
+                      </div>
                       <button
                         disabled={v < 2 || lvl >= 5}
                         onClick={() => send("boost", id)}

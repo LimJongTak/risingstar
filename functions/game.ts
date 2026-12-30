@@ -1,8 +1,9 @@
 import { bonuses } from "./front";
 import { defaults } from "./live";
-import { career, action, signings, type Career } from "./career";
+import { career, action, type Career } from "./career";
 import { advance, newLeague, type League } from "./league";
 import { train, labels, type Athlete } from "./skills";
+import {squads,identity,registry} from "./kbo";
 export const teams = [
   "KIA 타이거즈",
   "LG 트윈스",
@@ -15,6 +16,10 @@ export const teams = [
   "NC 다이노스",
   "키움 히어로즈",
 ];
+export const slotPositions =
+  "포수 1루수 2루수 3루수 유격수 좌익수 중견수 우익수 지명타자 선발 선발 선발 선발 선발 중계 중계 마무리".split(
+    " ",
+  );
 export function start(team: number, name: string) {
   if (
     !Number.isInteger(team) ||
@@ -24,19 +29,12 @@ export function start(team: number, name: string) {
   )
     throw Error("구단과 닉네임을 확인하세요.");
   const players: (Athlete & { name: string; pos: string })[] =
-    "포수 1루수 2루수 3루수 유격수 좌익수 중견수 우익수 지명타자 선발 선발 선발 선발 선발 중계 중계 마무리"
-      .split(" ")
-      .map((pos, i) => ({
-        pos,
-        name:
-          signings[team][i] ??
-          "김이박최한윤정강조송장임오권배전신"[(team + i) % 17] +
-            "지호 민재 도윤 서준 시우 태민 현준 예준 준수 건우 우진 정민 민호 승현 주원 지훈 동혁".split(
-              " ",
-            )[i],
-        ovr: 55 + ((i * 7 + team) % 16),
-        xp: 0,
-      }));
+    slotPositions.map((pos, i) => ({
+      pos,
+      ...identity(squads[team][i]),
+      ovr: 55 + ((i * 7 + team) % 16),
+      xp: 0,
+    }));
   return {
     team,
     name,
@@ -58,6 +56,9 @@ export type Save = ReturnType<typeof start> & {
   order?: number[];
   rotation?: number[];
 };
+export function confirmedRows(rows: RecordRow[]) {
+  return rows.filter(r => r.slot >= 0 && r.slot < 17 && squads[r.team]?.[r.slot] === r.id && registry.get(r.id)?.name === r.name);
+}
 export function seedRoster(s: Save, rows: RecordRow[]) {
   for (const row of rows)
     if (row.team === s.team)

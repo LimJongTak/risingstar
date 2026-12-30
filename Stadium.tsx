@@ -1,3 +1,4 @@
+import { PlayerArt } from "./PlayerArt";
 import { useEffect, useState } from "react";
 import { teams, rosters, type Save } from "./functions/game";
 import { schedule, type League } from "./functions/league";
@@ -13,7 +14,23 @@ export const colors = [
   "#285980",
   "#7c2443",
 ];
+const crestCodes = ["HT", "LG", "SS", "HH", "LT", "OB", "SK", "KT", "NC", "WO"];
 export function Crest({ id }: { id: number }) {
+  const code = crestCodes[id];
+  const [missing, setMissing] = useState("");
+  if (code && code !== missing) {
+    return (
+      <img
+        key={code}
+        className="team-emblem"
+        src={`/emblems/${code}.png`}
+        alt=""
+        width={81}
+        height={59}
+        onError={() => setMissing(code)}
+      />
+    );
+  }
   return (
     <span aria-hidden className="crest" style={{ backgroundColor: colors[id] }}>
       {teams[id].split(" ")[0]}
@@ -81,8 +98,7 @@ export function Diamond() {
     </svg>
   );
 }
-export function Dock() {
-  const [at, set] = useState("club");
+export function Dock({ at }: { at: string }) {
   const links = [
     ["club", "구단"],
     ["match", "경기"],
@@ -91,21 +107,6 @@ export function Dock() {
     ["league", "순위"],
     ["training", "훈련"],
   ];
-  useEffect(() => {
-    const update = () =>
-      set(
-        links
-          .filter(
-            ([k]) =>
-              (document.getElementById(k)?.getBoundingClientRect().top ??
-                Infinity) < 155,
-          )
-          .pop()?.[0] ?? "club",
-      );
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
   return (
     <nav className="dock" aria-label="게임 메뉴">
       {links.map(([k, v]) => (
@@ -114,6 +115,31 @@ export function Dock() {
           aria-current={at === k ? "location" : undefined}
           href={"#" + k}
         >
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          >
+            <path
+              d={
+                (
+                  {
+                    club: "M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M8 11l3 3 5-5",
+                    match: "M12 2 2 12l10 10 10-10Z M12 9l-3 3 3 3 3-3Z",
+                    front: "M3 8h18v12H3z M8 8V4h8v4 M3 12h18 M12 11v4",
+                    strategy: "M3 3h7v7H3z M14 14h7v7h-7z M14 6h6v4 M4 14v4h6",
+                    league: "M3 21V11h6v10M9 21V4h6v17M15 21v-7h6v7Z M2 21h20",
+                    training: "M2 8v8M6 5v14M6 12h12M18 5v14M22 8v8",
+                  } as Record<string, string>
+                )[k]
+              }
+            />
+          </svg>
           {v}
         </a>
       ))}
@@ -143,7 +169,7 @@ export function Replay({ box, s }: { box: Box; s: Save }) {
     <>
       <div className="duel">
         {box.teams.map((id, i) => (
-          <div key={id}>
+          <div key={id} className={totals[i] > totals[1 - i] ? "ahead" : ""}>
             <Crest id={id} />
             <strong>{teams[id]}</strong>
             <span>{totals[i]}</span>
@@ -249,10 +275,31 @@ export function Stadium({
       )}
       {box && <Replay box={box} key={r} s={s} />}
       {r < 144 ? (
-        <div className="strip">
-          <span>
-            다음 경기　{teams[pair[0]]} @ {teams[pair[1]]}
-          </span>
+        <div className="fixture54">
+          <div className="gameNo">
+            NEXT GAME / {String(r + 1).padStart(3, "0")}{" "}
+            <span>다음 경기 · 선발 예고</span>
+          </div>
+          <div className="pitchers54">
+            {pair.map((id, i) => {
+              const team = rosters(s)[id],
+                p = team.players[9 + (team.rotation?.[r % 5] ?? r % 5)];
+              return (
+                <div
+                  key={id}
+                  style={{ "--stripe": colors[id] } as React.CSSProperties}
+                >
+                  <small>{i ? "HOME · 홈" : "AWAY · 원정"}</small>
+                  <Crest id={id} />
+                  <strong>{teams[id]}</strong>
+                  <span>
+                    {p.name} · OVR {p.ovr}
+                  </span>
+                </div>
+              );
+            })}
+            <b aria-hidden="true">VS</b>
+          </div>
           <button disabled={busy} className="go" onClick={go}>
             정규시즌 1경기 →
           </button>
@@ -263,7 +310,31 @@ export function Stadium({
     </section>
   );
 }
-export function Pulls({ cards }: { cards: string[] }) {
+export function CardFace({ label, slot }: { label: string; slot: number }) {
+  const [season, detail = ""] = label.split(" · ");
+  const id = teams.findIndex((t) => detail.startsWith(t + " "));
+  if (id < 0) return <strong>{label}</strong>;
+  return (
+    <div className="cardFace">
+      <small>{season}</small>
+      <PlayerArt
+        team={id}
+        name={detail.slice(teams[id].length + 1).split(" #")[0]}
+        slot={slot}
+      />
+      <Crest id={id} />
+      <strong>{detail.slice(teams[id].length + 1).split(" #")[0]}</strong>
+      <span>{teams[id]}</span>
+    </div>
+  );
+}
+export function Pulls({
+  cards,
+  slot,
+}: {
+  cards: string[];
+  slot: (k: string) => number;
+}) {
   return (
     <section aria-label="카드 개봉 결과">
       <div className="pack52" role="status">
@@ -283,9 +354,7 @@ export function Pulls({ cards }: { cards: string[] }) {
             <span aria-hidden="true" className="crest52">
               {k.includes(" MVP ") ? "♛" : k.includes(" 올스타 ") ? "★" : "◆"}
             </span>
-            <small>{k.split(" · ")[0]}</small>
-            <strong>{k.split(" ").at(-1)}</strong>
-            {k.split(" · ")[1]?.split(" ").slice(0, -1).join(" ")}
+            <CardFace label={k} slot={slot(k)} />
           </div>
         ))}
       </div>

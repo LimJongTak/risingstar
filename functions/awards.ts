@@ -120,7 +120,7 @@ export function awards(a: Archive) {
     top("정규시즌 MVP", candidates, points),
     top(
       "신인왕",
-      candidates.filter((p) => p.player.id?.startsWith(`rookie-${a.year}-`)),
+      candidates.filter((p) => p.player.rookieYear === a.year || p.player.id?.startsWith(`rookie-${a.year}-`)),
       points,
     ),
     ...positions.map((pos) =>

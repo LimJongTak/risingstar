@@ -11,16 +11,16 @@ export function Draft({
   const c = s.club,
     d = c?.development,
     board = c && c.champ >= 0 && s.league?.round === 144 ? draft(s) : null;
-  const pick = d?.pending === undefined ? null : prospects(s)[d.pending];
+  const pick = d?.pending === undefined ? null : prospects(s).find(p => p.id === d.pending);
   return (
     <div className="draftBoard">
       <h2>{(c?.year ?? 2027) + 1} 신인 지명</h2>
       <p>
-        가상 1라운드 · 승률 역순 · 계약금 즉시 차감, 내년 2군 합류, 3년간 연봉
-        80만원. 미지명 시 우리 구단만 포기하고 나머지 9개 구단은 지명합니다.
+        실명 후보 기반 게임용 1라운드 · 승률 역순 · 계약금 즉시 차감, 내년 2군 합류, 3년간 연봉
+        80만원. 미지명 시 우리 구단만 포기하고 다른 구단은 후보가 남아 있으면 지명합니다.
       </p>
       {!board ? (
-        <p>한국시리즈 종료 후 후보 34명 중 남은 선수를 확인하세요.</p>
+        <p>한국시리즈 종료 후 최대 후보 34명 중 남은 선수를 확인하세요.</p>
       ) : pick ? (
         <b>
           지명 완료 · {pick.player.name} / {pick.player.pos}

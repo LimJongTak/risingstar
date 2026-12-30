@@ -464,3 +464,603 @@ body:has(.rs5) {
     animation: none !important;
   }
 }
+
+.team-emblem {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #0005);
+  max-width: 100%;
+}
+.clubs button {
+  min-width: 0;
+  padding-inline: 6px;
+  word-break: keep-all;
+}
+.clubs button[aria-pressed="true"] {
+  background: linear-gradient(150deg, #2d4355, #142c37);
+  box-shadow: inset 0 0 0 1px #beff66;
+}
+.duel .team-emblem {
+  width: 64px;
+  height: auto;
+  margin: auto;
+}
+@media (min-width: 820px) {
+  .clubs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .clubs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .duel .team-emblem {
+    width: 42px;
+  }
+}
+
+.clubBrief {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(125deg, var(--club), #101d31 65%);
+  padding: 18px;
+  border-radius: 16px;
+  margin-top: 18px;
+}
+.clubBrief h3 {
+  margin: 0;
+}
+.briefTitle,
+.briefStats,
+.rankClub,
+.athleteClub,
+.albumLevel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.briefStats {
+  gap: 20px;
+}
+.briefStats strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.clubBrief details {
+  width: 100%;
+}
+.clubBrief summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.clubBrief details div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.clubBrief details span {
+  background: #061629aa;
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 13px;
+}
+.clubBrief details b,
+.athleteClub small {
+  margin-left: auto;
+  float: right;
+  color: #c3ff80;
+}
+.clubs button[aria-pressed="true"] {
+  border-color: #c3ff80;
+}
+.clubs button[aria-pressed="true"] img {
+  filter: drop-shadow(0 3px 10px #ffffff42);
+}
+.rankClub img.team-emblem,
+.athleteClub img.team-emblem {
+  width: 37px;
+  height: 28px;
+}
+.rankClub {
+  white-space: nowrap;
+}
+.rankChip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 27px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.rankChip[data-place="1"] {
+  background: #ffdc76;
+  color: #473114;
+}
+.rankChip[data-place="2"] {
+  background: #c4d6ec;
+  color: #122334;
+}
+.rankChip[data-place="3"] {
+  background: #e29261;
+  color: #351c13;
+}
+.scrollLeague td.statHighlight {
+  background: #89d7ff13;
+  font-weight: 850;
+}
+.athleteClub {
+  grid-column: 1/-1;
+  font-size: 12px;
+  border-bottom: 1px solid #ffffff24;
+  padding-bottom: 6px;
+}
+.albumCard {
+  --shine: #92dfff;
+  box-shadow: inset 0 3px var(--shine);
+  text-align: center;
+  min-width: 0;
+}
+.albumCard[data-tier="2"] {
+  --shine: #ffde8a;
+}
+.albumCard[data-tier="1"] {
+  --shine: #d9aaff;
+}
+.cardFace {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cardFace .team-emblem {
+  margin: 12px auto 8px;
+  filter: drop-shadow(0 3px 8px #0009);
+}
+.cardFace strong {
+  display: block;
+  font-size: 21px;
+}
+.cardFace span {
+  font-size: 12px;
+  color: #e2edff;
+}
+.cardFace small,
+.albumLevel b {
+  color: var(--shine);
+  font-weight: 900;
+}
+.albumLevel {
+  justify-content: center;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.albumLevel progress {
+  width: 35%;
+  accent-color: var(--shine);
+}
+
+/* 5.4 / Night game */
+body:has(.rs5) {
+  background:
+    radial-gradient(ellipse at 82% 0%, #153449 0%, transparent 52%), #060f19;
+  background-attachment: fixed;
+}
+.rs5 {
+  --lime: #c3ff68;
+  --ice: #95c8dc;
+  --stroke: #294254;
+  --ink: #091520;
+}
+.rs5 > header strong {
+  letter-spacing: -1px;
+}
+.rs5 > header strong:before {
+  content: "";
+  display: inline-block;
+  vertical-align: -1px;
+  width: 17px;
+  height: 17px;
+  transform: skew(-19deg);
+  margin-right: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lime) 0 4px,
+    transparent 4px 6px
+  );
+}
+.rs5 > section:not(.hero) {
+  background: linear-gradient(136deg, #142738, #0c1a26 70%);
+  border-top-color: #416176;
+}
+.rs5 .hero {
+  background:
+    linear-gradient(100deg, #071827 12%, #0b1f30da 48%, transparent 105%),
+    repeating-linear-gradient(122deg, #fff1 0 1px, transparent 1px 24px),
+    var(--club);
+}
+.rs5 .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 83% -5%, #ddfaff66, transparent 32%),
+    linear-gradient(0deg, #05122288, transparent 40%);
+}
+.rs5 .hero h1 em {
+  color: var(--lime);
+}
+.rs5 .hero > b,
+.gameNo,
+.bureau > b:first-child,
+.office > b:first-child {
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  font-size: 13px;
+  color: var(--lime);
+}
+.rs5 .franchise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.franchise .team-emblem {
+  width: clamp(54px, 8vw, 100px);
+  height: auto;
+}
+.rs5 #club h3 {
+  font-size: 15px;
+  color: #d4e7f7;
+}
+.rs5 .resultBar {
+  margin-bottom: 0;
+  max-width: 640px;
+  border-radius: 0 9px 9px 0;
+}
+.rs5 button.go {
+  background: linear-gradient(120deg, #daffa4, #a6f943);
+  box-shadow: 0 5px 19px #a8ff421a;
+  font-weight: 900;
+}
+.rs5 button.go:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.clubPulse {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.clubPulse a {
+  padding: 14px clamp(10px, 2vw, 26px);
+  text-decoration: none;
+  background: #102435;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.clubPulse a:hover {
+  border-color: var(--lime);
+}
+.clubPulse strong {
+  display: block;
+  color: white;
+  font-size: clamp(17px, 2vw, 25px);
+}
+.clubPulse a:first-child strong {
+  color: var(--lime);
+}
+.rs5 .dock a {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  color: #a2b9cb;
+}
+.rs5 .dock a[aria-current] {
+  background: #213948;
+  color: var(--lime);
+  box-shadow: inset 0 -2px var(--lime);
+}
+.rs5 #match.broadcast {
+  background:
+    radial-gradient(ellipse at top, #183852, transparent 78%), #081621;
+}
+.fixture54 {
+  margin-top: 20px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gameNo {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gameNo span {
+  letter-spacing: 0;
+  color: #abc7dc;
+}
+.pitchers54 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  position: relative;
+  text-align: center;
+}
+.pitchers54 > div {
+  border: 1px solid var(--stroke);
+  border-top: 3px solid var(--stripe);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #102435a1, #081521fa 74%), var(--stripe);
+  padding: 14px 4px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.pitchers54 small {
+  font-size: 11px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: 0.08em;
+}
+.pitchers54 strong {
+  font-size: clamp(15px, 2vw, 22px);
+}
+.pitchers54 span {
+  font-size: 13px;
+  color: #bbd2df;
+}
+.pitchers54 > b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) skew(-9deg);
+  padding: 5px 7px;
+  background: #091520;
+  border: 1px solid #345068;
+  border-radius: 7px;
+  font: 900 italic 16px Arial;
+}
+.fixture54 .go {
+  min-height: 50px;
+  margin: 0;
+}
+.rs5 .duel > div:not(.ahead) span {
+  color: #d4e0ea;
+}
+.rs5 .duel .ahead span {
+  text-shadow: 0 0 23px #baff6336;
+}
+.rs5 .scrollBox tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: #102332;
+  z-index: 1;
+}
+.rs5 .bureau > button[aria-pressed],
+.rs5 .office summary {
+  font-size: 14px;
+}
+.rs5 .bureau > button[aria-pressed="true"] {
+  background: #243f36;
+  color: var(--lime);
+}
+.rs5 .office summary {
+  cursor: pointer;
+  padding: 10px 2px;
+  font-weight: 800;
+}
+.rs5 .office details[open] > summary {
+  color: var(--lime);
+}
+.rs5 #training {
+  border-left: 4px solid var(--lime);
+  padding-left: 12px;
+  margin-top: 38px;
+}
+.rs5 .grid article:has(.fitness) {
+  background: linear-gradient(166deg, #112433ca, #0c1825 44%), var(--club);
+  border-top: 3px solid var(--club);
+}
+.rs5 .grid .fitness {
+  color: #bbefc8;
+}
+.rs5 .grid .fitness.low {
+  color: #ffb398;
+}
+@media (max-width: 760px) {
+  .rs5 .dock a {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .clubPulse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clubPulse a {
+    padding: 9px 13px;
+  }
+  .rs5 .hero .diamond {
+    opacity: 0.27;
+  }
+  .rs5 .duel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 38px;
+  }
+  .rs5 .duel > div,
+  .rs5 .duel > div:nth-child(2) {
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+    text-align: center;
+  }
+  .rs5 .duel strong {
+    font-size: 12px;
+  }
+  .rs5 .duel span {
+    font-size: 45px;
+  }
+  .rs5 .bureau > button[aria-pressed] {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .rs5 .strip {
+    font-size: 13px;
+  }
+  .rs5 .pitchers54 span {
+    font-size: 12px;
+  }
+}
+
+.gameView[hidden] {
+  display: none !important;
+}
+.gameView:focus {
+  outline: none;
+}
+.ticker55,
+.play55 {
+  display: block;
+  padding: 12px 16px;
+  margin: 10px 0;
+  border-radius: 10px;
+  background: #142938;
+  color: #c4d7e8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.play55 {
+  text-decoration: none;
+  font-weight: 900;
+  text-align: center;
+  border: 1px solid #adff7044;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gameView:not([hidden]) {
+    animation: enter55 0.2s ease-out;
+  }
+  @keyframes enter55 {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+  }
+}
+
+.def55 {
+  max-width: 630px;
+  margin: 24px auto;
+  background: #081b24;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid #426055;
+}
+.fieldTitle,
+.scout55 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+}
+.grass55 {
+  position: relative;
+  aspect-ratio: 400/370;
+  min-height: 310px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 50%, #104e42, #09212a);
+  border-radius: 12px;
+}
+.grass55 svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.rs5 .grass55 button {
+  position: absolute;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 4px 1px;
+  width: 27%;
+  max-width: 112px;
+  min-height: 46px;
+  background: #061721ec;
+  border: 1px solid #dfffff73;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px #0018;
+  color: #fff;
+  font-size: clamp(12px, 2vw, 16px);
+}
+.grass55 button b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grass55 button small {
+  font-size: 11px;
+  color: #bffadd;
+}
+.rs5 .def55 button[aria-pressed="true"] {
+  border-color: #ceff70;
+  color: #ceff70;
+  background: #202f18;
+  box-shadow: 0 0 14px #bcff604d;
+}
+.scout55 {
+  border-top: 1px solid #345862;
+  margin-top: 10px;
+}
+.scout55 span {
+  color: #cdff79;
+  font-size: 13px;
+}
+
+.playerArt {
+  display: block;
+  width: min(100%, 178px);
+  height: auto;
+  margin: auto;
+  filter: drop-shadow(0 6px 8px #0005);
+}
+.cardFace {
+  position: relative;
+}
+.cardFace .team-emblem {
+  position: absolute;
+  top: 22px;
+  right: 0;
+  width: 24%;
+  height: auto;
+  max-width: 48px;
+  margin: 0;
+}
+.portrait55 {
+  text-align: center;
+  margin: 8px 0;
+}
+.portrait55 summary {
+  cursor: pointer;
+  color: #cbf486;
+  font-size: 12px;
+}
+.portrait55 img {
+  margin: 8px auto;
+  display: block;
+  border-radius: 14px;
+}
+.portrait55 small {
+  display: block;
+}
+.albumCard .playerArt {
+  width: min(100%, 150px);
+}

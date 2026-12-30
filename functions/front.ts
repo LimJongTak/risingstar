@@ -12,6 +12,7 @@ export function archive(s: Save, clubs: Save[]) {
         name: p.name,
         pos: p.pos,
         id: p.playerId ?? null,
+        ...(p.rookieYear ? { rookieYear: p.rookieYear } : {}),
       })),
     })),
   };
