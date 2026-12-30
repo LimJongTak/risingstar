@@ -279,4 +279,9 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+if (location.pathname.replace(/\/$/, "") === "/admin")
+  import("./Admin")
+    .then(({ Admin }) => root.render(<Admin />))
+    .catch(() => root.render(<p>관리 콘솔 설정을 확인하세요.</p>));
+else root.render(<App />);
