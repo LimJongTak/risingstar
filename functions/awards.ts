@@ -2,12 +2,17 @@ import type { Archive } from "./front";
 import { appearances, onBase } from "./league";
 export function awards(a: Archive) {
   const bats = a.teams.flatMap((c, team) =>
-    c.bat.map((b, i) => ({ ...b, team, name: c.players[i].name })),
+    c.bat.map((b, i) => ({ ...b, team, slot: i, name: c.players[i].name })),
   );
   const arms = a.teams.flatMap((c, team) =>
-    c.pitch.map((p, i) => ({ ...p, team, name: c.players[i + 9].name })),
+    c.pitch.map((p, i) => ({
+      ...p,
+      team,
+      slot: i + 9,
+      name: c.players[i + 9].name,
+    })),
   );
-  function top<T extends { team: number; name: string }>(
+  function top<T extends { team: number; name: string; slot: number }>(
     title: string,
     list: T[],
     score: (p: T) => number,
@@ -25,11 +30,31 @@ export function awards(a: Archive) {
         : "—",
       winners: valid
         .filter((p) => score(p) === best)
-        .map((p) => ({ team: p.team, name: p.name })),
+        .map((p) => ({ team: p.team, slot: p.slot, name: p.name })),
     };
   }
   const qualified = bats.filter((p) => appearances(p) >= 446 && p.ab > 0),
     starters = arms.filter((p) => p.outs >= 432);
+  // Game-specific contribution points, shared by rookie, MVP and position awards.
+  const candidates = [
+    ...bats
+      .filter((b) => appearances(b) >= 100)
+      .map((b) => ({ ...b, points: b.bases + b.h + b.bb + b.rbi + 2 * b.hr })),
+    ...arms
+      .filter((p) => p.outs >= 90)
+      .map((p) => ({
+        ...p,
+        points: p.outs + p.k + 10 * p.w + 8 * p.save + 5 * p.hld - 3 * p.er,
+      })),
+  ]
+    .filter((p) => Number.isFinite(p.points))
+    .map((p) => ({ ...p, player: a.teams[p.team].players[p.slot] }));
+  type Candidate = (typeof candidates)[number];
+  const points = (p: Candidate) => p.points;
+  const positions =
+    "투수 포수 1루수 2루수 3루수 유격수 좌익수 중견수 우익수 지명타자".split(
+      " ",
+    );
   return [
     top("타격왕", qualified, (p) => p.h / p.ab, 3),
     top(
@@ -77,5 +102,33 @@ export function awards(a: Archive) {
       (p) => p.qs,
     ),
     top("WHIP", starters, (p) => (3 * (p.h + p.bb)) / p.outs, 3, true),
+    top(
+      "도루왕",
+      bats.filter((p) => p.sb > 0),
+      (p) => p.sb,
+    ),
+    top(
+      "홀드왕",
+      arms.filter((p) => p.hld > 0),
+      (p) => p.hld,
+    ),
+    top(
+      "득점왕",
+      bats.filter((p) => p.r > 0),
+      (p) => p.r,
+    ),
+    top("정규시즌 MVP", candidates, points),
+    top(
+      "신인왕",
+      candidates.filter((p) => p.player.id?.startsWith(`rookie-${a.year}-`)),
+      points,
+    ),
+    ...positions.map((pos) =>
+      top(
+        `골든글러브 · ${pos}`,
+        candidates.filter((p) => (p.slot >= 9 ? "투수" : p.player.pos) === pos),
+        points,
+      ),
+    ),
   ];
 }

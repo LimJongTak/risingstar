@@ -11,9 +11,25 @@ export function Ceremony({ data }: { data: Archive }) {
       <p>
         타율·출루율·장타율 446타석 이상 / ERA·WHIP 144이닝 이상 · 공동 수상 포함
       </p>
+      <details>
+        <summary>종합상 선정 기준 · 게임 내 기여점수</summary>
+        <p>
+          100타석 이상 타자: 총루타 + 안타 + 볼넷 + 타점 + 홈런×2
+          <br />
+          30이닝 이상 투수: 아웃 + 탈삼진 + 승×10 + 세이브×8 + 홀드×5 − 자책×3
+          <br />
+          신인왕은 해당 시즌 입단한 드래프트 선수만 대상입니다. 골든글러브는
+          등록 포지션별로 선정합니다.
+        </p>
+      </details>
       <div className="honors">
         {awards(data).map((a) => (
-          <div key={a.title}>
+          <div
+            key={a.title}
+            className={
+              a.title.includes("MVP") || a.title === "신인왕" ? "laureate" : ""
+            }
+          >
             <small>{a.title}</small>
             <strong>{a.value}</strong>
             <details open={a.winners.length <= 3}>

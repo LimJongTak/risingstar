@@ -490,3 +490,31 @@ test("40 ranking columns, HBP/SF denominators and undefined ratios", () => {
   assert.ok(Number.isNaN(pitchValues(c.pitch[1])[19]));
   assert.ok(Number.isNaN(batValues(c.bat[1])[13]));
 });
+
+test("season honors: ties, draft cohort, position, missing stats", () => {
+  const s = variedSeason();
+  s.club = offseason().club;
+  const a = archive(s, allTeams(s)),
+    c = a.teams[0];
+  c.players[0].id = `rookie-${a.year}-1`;
+  c.players[1].id = `rookie-${a.year - 1}-2`;
+  c.bat[1].bases = 9999;
+  c.bat[1].sb = c.bat[0].sb = 888;
+  c.pitch[6].hld = 555;
+  const result = awards(a),
+    find = (k: string) => result.find((x) => x.title === k)!;
+  assert.equal(result.length, 28);
+  assert.equal(find("도루왕").winners.length, 2);
+  assert.equal(find("홀드왕").value, "555");
+  assert.equal(find("신인왕").winners[0].slot, 0);
+  assert.equal(find("정규시즌 MVP").winners[0].slot, 1);
+  assert.equal(find("골든글러브 · 1루수").winners[0].team, 0);
+  c.players[0].id = null;
+  for (const team of a.teams)
+    for (const p of team.pitch) Reflect.deleteProperty(p, "hld");
+  assert.ok(
+    awards(a)
+      .filter((x) => ["신인왕", "홀드왕"].includes(x.title))
+      .every((x) => !x.winners.length),
+  );
+});
