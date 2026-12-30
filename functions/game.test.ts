@@ -372,3 +372,11 @@ test("pitcher decisions reconcile and box matches final", () => {
     assert.ok(c.pitch.reduce((n, p) => n + p.save, 0) <= c.w);
   }
 });
+
+test("passing draft keeps nine independent AI picks", () => {
+  const a = offseason(),
+    picks = draft(a, undefined, true).results;
+  assert.equal(new Set(picks.map((x) => x.id)).size, 9);
+  assert.ok(picks.every((x) => x.team !== a.team));
+  assert.equal(play(a, "next").club!.development!.picks.length, 9);
+});

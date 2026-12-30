@@ -50,14 +50,17 @@ export function prospects(s: Save) {
     return { slot, id, player, fee: 100 + 10 * (ceiling - 80) };
   });
 }
-export function draft(s: Save, id?: number) {
+export function draft(s: Save, id?: number, finish = false) {
   const pool = prospects(s),
     results = [] as (ReturnType<typeof prospects>[number] & { team: number })[];
   const order = s
     .league!.clubs.map((c, i) => ({ i, rate: c.w / Math.max(1, c.w + c.l) }))
     .sort((a, b) => a.rate - b.rate || a.i - b.i);
   for (const { i } of order) {
-    if (i === s.team && id === undefined) break;
+    if (i === s.team && id === undefined) {
+      if (finish) continue;
+      break;
+    }
     pool.sort(
       (a, b) =>
         b.player.ovr + b.player.ceiling! - a.player.ovr - a.player.ceiling!,
@@ -113,7 +116,7 @@ export function rollover(s: Save, clubs: Save[], names: string[]) {
     );
   settle(s);
   d.report = [];
-  const picks = d.pending === undefined ? [] : draft(s, d.pending).results;
+  const picks = draft(s, d.pending, true).results;
   delete d.pending;
   for (const [k, p] of Object.entries(c.bench)) {
     grow(p, +k, s.team);
