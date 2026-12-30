@@ -18,6 +18,19 @@ try {
   assert.equal(await marks.count(),10);
   await marks.evaluateAll(nodes=>Promise.all(nodes.map(node=>node.decode())));
   assert.equal(await marks.evaluateAll(nodes=>new Set(nodes.map(n=>n.src)).size),10);
+  const codes = ['HT','LG','SS','HH','LT','OB','SK','KT','NC','WO'];
+  assert.deepEqual(await marks.evaluateAll(nodes => nodes.map(n=>new URL(n.src).pathname)), codes.map(c=>`/emblems/${c}.png`));
+  for (const [width, columns] of [[390,2],[1280,5]]) {
+    await page.setViewportSize({width,height:844});
+    const grid = await page.locator('.clubs').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length, fits:el.scrollWidth<=el.clientWidth}));
+    assert.deepEqual(grid,{columns,fits});
+  }
+  await page.setViewportSize({width:390,height:844});
+  const kia = page.locator('.clubs button').first();
+  await kia.locator('img').evaluate(img=>img.dispatchEvent(new Event('error')));
+  await kia.locator('.crest').waitFor();
+  assert.equal(await kia.locator('.crest').textContent(),'KIA');
+  assert.equal(await marks.count(),9);
   await page.reload();
   // Previous version: 4/5 XP, no skills or focus fields.
   await page.evaluate(() =>
@@ -69,6 +82,10 @@ try {
     .getByRole("button", { name: "정규시즌 1경기 →", exact: true })
     .click();
   await page.getByRole("table", { name: "이닝별 전광판" }).waitFor();
+  const badges = page.locator('#match .duel img.team-emblem');
+  assert.equal(await badges.count(),2);
+  await badges.evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
+  assert.ok(await badges.evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width>0)));
   await page.getByRole("button", { name: "득점 다시보기" }).click();
   await page.getByRole("button", { name: "최종 결과" }).click();
   assert.equal(await page.locator("#match tbody tr").count(), 2);
