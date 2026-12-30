@@ -116,6 +116,7 @@ function App() {
       title: string;
       until: number;
     } | null>(null);
+  const [away, setAway] = useState(false);
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!login || mode !== "cloud") return;
@@ -177,7 +178,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>5.5.1 / CLUB</small>
+        <small>5.5.2 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -421,6 +422,13 @@ function App() {
             hidden={screen !== "training"}
           >
             <h2 id="training">선수단 · 훈련 {s.actions}/3</h2>
+            <button
+              type="button"
+              aria-pressed={away}
+              onClick={() => setAway((v) => !v)}
+            >
+              유니폼 미리보기 · {away ? "원정 → 홈" : "홈 → 원정"}
+            </button>
             <p>
               1회 50만원 · 숙련도가 차면 종합 능력치가 1 상승합니다. 경기 후
               훈련 기회가 회복됩니다.
@@ -434,7 +442,13 @@ function App() {
               {s.players.map((p, i) =>
                 filter && filter !== (i < 9 ? 1 : 2) ? null : (
                   <article key={i}>
-                    <PlayerArt team={s.team} name={p.name} slot={i} />
+                    <PlayerArt
+                      away={away}
+                      pid={p.playerId}
+                      team={s.team}
+                      name={p.name}
+                      slot={i}
+                    />
                     <Portrait name={p.name} pid={p.playerId} />
                     <div className="athleteClub">
                       <Crest id={s.team} />

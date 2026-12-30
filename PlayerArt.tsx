@@ -15,14 +15,18 @@ export function PlayerArt({
   team,
   name,
   slot,
+  away = false,
+  pid,
 }: {
   team: number;
   name: string;
   slot: number;
+  away?: boolean;
+  pid?: string;
 }) {
   const uid = useId().replace(/:/g, "_"),
     [word, cap, ink, trim] = kits[team] || kits[0],
-    seed = Array.from(name).reduce(
+    seed = Array.from(pid || name).reduce(
       (a, c) => (a * 31 + c.charCodeAt(0)) >>> 0,
       7,
     ),
@@ -45,6 +49,7 @@ export function PlayerArt({
     <svg
       className="playerArt"
       data-pose={pose}
+      data-kit={away ? "away" : "home"}
       viewBox="0 0 200 180"
       aria-hidden="true"
     >
@@ -81,11 +86,35 @@ export function PlayerArt({
       <path
         d="M21 180L28 133Q32 121 78 105H122Q169 119 172 133L179 180Z"
         id={uid + "shirt"}
-        fill={`url(#${uid}${team === 1 ? "p" : "g"})`}
+        fill={away ? cap : `url(#${uid}${team === 1 ? "p" : "g"})`}
         stroke="#172138"
         strokeWidth="3"
       />
 
+      <clipPath id={uid + "cut"}>
+        <use href={"#" + uid + "shirt"} />
+      </clipPath>
+      <g clipPath={`url(#${uid}cut)`}>
+        <path
+          d="M18 126L62 138L54 180H21ZM182 126L138 138L146 180H179Z"
+          fill={trim}
+          opacity={team === 3 || team === 7 ? 0.42 : 0.1}
+        />
+        <path
+          d="M69 110Q49 125 54 181M131 110Q151 125 146 181M76 110L100 132L124 110"
+          fill="none"
+          stroke={away ? "white" : cap}
+          strokeWidth="2"
+        />
+        <path
+          d="M49 141L79 170L52 156L66 180H42ZM150 136L118 178L149 153L136 180H157Z"
+          fill="#00122b"
+          opacity=".17"
+        />
+        {[139, 153, 170].map((y) => (
+          <circle key={y} cx="100" cy={y} r="2" stroke="#607087" fill="#eee" />
+        ))}
+      </g>
       <path d="M26 152L54 159M146 159L174 152" stroke={ink} strokeWidth="10" />
       <path d="M26 152L54 159M146 159L174 152" stroke={trim} strokeWidth="3" />
       <path
@@ -103,10 +132,10 @@ export function PlayerArt({
         fontFamily="Georgia,serif"
         fontStyle="italic"
         fontWeight="900"
-        stroke="white"
+        stroke={away ? "#101729" : "white"}
         strokeWidth="3"
         paintOrder="stroke"
-        fill={ink}
+        fill={away ? "white" : ink}
       >
         {word}
       </text>
@@ -120,6 +149,17 @@ export function PlayerArt({
           fill={skin}
           stroke="#482e2c"
           strokeWidth="2"
+        />
+        <path
+          d="M68 58Q95 68 132 60L131 68Q98 62 70 69Z"
+          fill="#6e3326"
+          opacity=".21"
+        />
+        <path
+          d={`M74 84L${80 + (seed % 6)} 88M126 84L${120 - (seed % 6)} 88`}
+          stroke="#a35542"
+          opacity=".45"
+          strokeWidth="3"
         />
         <path d="M65 47L71 85 76 60 131 57 134 77 137 47Z" fill="#211b24" />
         <path d="M72 66L93 69M107 69L128 66" stroke="#362129" strokeWidth="4" />
@@ -138,6 +178,14 @@ export function PlayerArt({
           stroke="#101322"
           strokeWidth="2"
         />
+        <path
+          d="M100 15Q79 19 81 50M100 15Q121 19 119 50"
+          fill="none"
+          stroke="white"
+          opacity=".26"
+          strokeDasharray="2 2"
+        />
+        <circle cx="100" cy="14" r="3" fill={trim} />
         <path
           d="M60 52Q106 40 151 55L142 61Q99 52 60 58Z"
           fill={team === 3 ? trim : cap}
