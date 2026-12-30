@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const server = await preview({preview:{host:'127.0.0.1',port:4180,strictPort:true}});
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({channel:"chrome"});
   const page = await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   const errors=[];
