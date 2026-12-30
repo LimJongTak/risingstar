@@ -1,8 +1,9 @@
+import {verify} from './gear-atlas.mjs';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 const project='risingstar-43d12';
-assert.equal(process.env.GCLOUD_PROJECT || project, project,'Wrong Firebase project');
+assert.equal(process.env.GCLOUD_PROJECT, project,'Wrong Firebase project');
 assert.equal(process.env.VITE_TARGET,'live','Release requires VITE_TARGET=live');
 const key=process.env.VITE_FIREBASE_API_KEY;
 assert(key && /^AIza[0-9A-Za-z_-]{35}$/.test(key),'Invalid Firebase web API key format');
@@ -20,6 +21,7 @@ for(let i=2;i+9<jpg.length;){
  i+=2+size;
 }
 assert(valid,'Expected an 8 by 9 equipment sheet');
+verify(jpg);
 const run=(...args)=>execFileSync('npm',args,{stdio:'inherit',shell:process.platform==='win32'});
 run('test');run('run','build');
 const js=readdirSync('dist/assets').filter(p=>p.endsWith('.js')).map(p=>readFileSync('dist/assets/'+p,'utf8')).join('');

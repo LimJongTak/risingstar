@@ -1,12 +1,25 @@
 {
-  "name":"risingstar", "private":true, "type":"module",
-  "scripts":{
-    "dev":"vite",
-    "build":"tsc && vite build && npm --prefix functions run build",
-    "test":"npm --prefix functions test",
-    "test:firebase":"npx --yes firebase-tools@15.0.0 emulators:exec --only auth,firestore,functions --project demo-risingstar \"node scripts/firebase-integration.mjs\"",
-    "release:check":"node scripts/release-check.mjs"
+  "name": "risingstar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && npm --prefix functions run build",
+    "test": "npm --prefix functions test",
+    "test:firebase": "npx --yes firebase-tools@15.0.0 emulators:exec --only auth,firestore,functions --project demo-risingstar \"node scripts/firebase-integration.mjs\"",
+    "release:check": "node scripts/release-check.mjs",
+    "gear:import": "node scripts/gear-atlas.mjs",
+    "test:release": "node --test scripts/release.test.mjs"
   },
-  "dependencies":{"react":"19","react-dom":"19","firebase":"12"},
-  "devDependencies":{"vite":"7","typescript":"5","@types/react":"19","@types/react-dom":"19"}
+  "dependencies": {
+    "react": "19",
+    "react-dom": "19",
+    "firebase": "12"
+  },
+  "devDependencies": {
+    "vite": "7",
+    "typescript": "5",
+    "@types/react": "19",
+    "@types/react-dom": "19"
+  }
 }
