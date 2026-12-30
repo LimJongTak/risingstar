@@ -1,3 +1,4 @@
+import { GearGallery } from "./GearGallery";
 import { useState } from "react";
 import { teams, rosters, type Save } from "./functions/game";
 import {
@@ -138,6 +139,7 @@ export function CareerPanel({
             <h3>
               {grades[n]} +{n}
             </h3>
+            <GearGallery player={i} slot={j} level={n} />
             <button disabled={s.funds < 800} onClick={() => send("ticket")}>
               보호권 구매 800만원
             </button>
