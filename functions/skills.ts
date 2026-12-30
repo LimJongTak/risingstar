@@ -1,4 +1,6 @@
 export type Athlete = {
+  age?: number;
+  ceiling?: number;
   deal?: { salary: number; until: number; paid: boolean };
   renewal?: { salary: number; until: number; paid: boolean };
   playerId?: string;
@@ -30,7 +32,10 @@ export function potential(team: number, id: number) {
   return 80 + ((team * 11 + id * 7) % 20);
 }
 export function cost(p: Athlete, team: number, id: number) {
-  return Math.floor(p.ovr / 10) + (p.ovr >= potential(team, id) ? 4 : 0);
+  return (
+    Math.floor(p.ovr / 10) +
+    (p.ovr >= (p.ceiling ?? potential(team, id)) ? 4 : 0)
+  );
 }
 export function train(p: Athlete, team: number, id: number, focus: number) {
   if (!Number.isInteger(focus) || focus < 0 || focus > 3)

@@ -1,4 +1,5 @@
-import { negotiate, settle } from "./payroll";
+import { rollover, selectRookie, type Development } from "./lifecycle";
+import { negotiate } from "./payroll";
 import { defaults } from "./live";
 import type { Save } from "./game";
 export const signings: Record<number, Record<number, string>> = {
@@ -27,6 +28,7 @@ import { bonuses, quote } from "./front";
 export function career() {
   return {
     year: 2027,
+    development: { report: [], picks: [], retired: [] } as Development,
     settlements: [] as string[],
     equipped: {} as Record<number, string>,
     levels: {} as Record<string, number>,
@@ -126,13 +128,17 @@ export function action(
       " 교환 완료";
     return;
   }
+  if (type === "draft") {
+    selectRookie(s, i);
+    return;
+  }
   if (type === "renew") {
     negotiate(s, i, j);
     return;
   }
   if (type === "next") {
     check(c.champ >= 0);
-    settle(s);
+    rollover(s, clubs, names);
     c.history.unshift(`${c.year} ${names[c.champ]} 우승`);
     c.history.length = Math.min(20, c.history.length);
     c.year++;

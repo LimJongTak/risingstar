@@ -1,3 +1,4 @@
+import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
 import { archive } from "./functions/front";
 import { ledger } from "./functions/payroll";
@@ -53,6 +54,7 @@ export function CareerPanel({
         "시즌 카드",
         "이적 시장",
         "연봉·재계약",
+        "신인 지명",
       ].map((v, k) => (
         <button key={v} aria-pressed={tab === k} onClick={() => T(k)}>
           {v}
@@ -62,6 +64,7 @@ export function CareerPanel({
         disabled={busy}
         style={{ border: 0, padding: "16px 0", minWidth: 0 }}
       >
+        {tab === 6 && <Draft s={s} go={send} />}
         {tab === 5 && <Contracts s={s} go={send} />}
         {[0, 2, 4].includes(tab) && (
           <select
@@ -119,11 +122,12 @@ export function CareerPanel({
                   연봉 및 부담금 {ledger(s).due.toLocaleString()}만원 · 미협상
                   선수는 1년 자동 연장
                 </p>
+                <button onClick={() => T(6)}>신인 지명</button>
                 <button onClick={() => T(5)}>재계약 검토</button>
                 <button
                   onClick={() =>
                     confirm(
-                      `기록을 보관하고 ${ledger(s).due}만원 정산 후 다음 시즌으로 이동할까요? 미협상 선수는 자동 연장됩니다.`,
+                      `${c.development?.pending === undefined ? "신인 지명을 건너뜁니다. " : ""}기록을 보관하고 ${ledger(s).due}만원 정산 후 다음 시즌으로 이동할까요? 미협상 선수는 자동 연장됩니다.`,
                     ) && send("next")
                   }
                 >

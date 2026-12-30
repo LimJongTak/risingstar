@@ -1,3 +1,4 @@
+import "./next.css";
 import FrontOffice from "./FrontOffice";
 import { archive } from "./functions/front";
 import { rosters } from "./functions/game";
@@ -294,7 +295,7 @@ function App() {
                     {p.name} · {p.pos}
                   </strong>
                   <small title="잠재력 도달 후 훈련 4회 추가">
-                    잠재 {potential(s.team, i)}
+                    잠재 {p.ceiling ?? potential(s.team, i)}
                   </small>
                   <div
                     style={{

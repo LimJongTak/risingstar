@@ -314,3 +314,25 @@ test("over-cap levy and prepaid expiry", () => {
   assert.equal(next.players[0].deal!.paid, false);
   assert.equal(ledger(next).bill, next.players[0].deal!.salary);
 });
+
+import { draft } from "./lifecycle";
+test("rookie joins reserve once", () => {
+  const a = offseason(),
+    q = draft(a).pool[0];
+  assert.equal(new Set(draft(a, q.id).results.map((r) => r.id)).size, 10);
+  assert.throws(() => play({ ...a, funds: 0 }, "draft", q.id));
+  const n = play(a, "draft", q.id);
+  assert.throws(() => play(n, "draft", q.id));
+  assert.equal(play(n, "next").club!.bench[q.slot].playerId, q.player.playerId);
+});
+test("renewal protects veteran; retirement keeps gear", () => {
+  const a = offseason();
+  a.players[0].age = 39;
+  a.players[0].gear = [5];
+  a.players[1].age = 19;
+  const n = play(a, "next");
+  assert.notEqual(n.players[0].name, a.players[0].name);
+  assert.equal(n.players[0].gear![0], 5);
+  assert.equal(n.players[1].ovr, a.players[1].ovr + 1);
+  assert.equal(play(play(a, "renew", 0, 1), "next").players[0].age, 40);
+});

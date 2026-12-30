@@ -1,0 +1,31 @@
+.rookies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px;
+  max-height: 480px;
+  overflow: auto;
+}
+.rookies button {
+  text-align: left;
+  background: linear-gradient(125deg, #193754, #112134);
+  font-size: 13px;
+}
+.rookies strong {
+  display: block;
+  color: #cbff81;
+  font-size: 19px;
+}
+.ageRow {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 4px;
+  border-radius: 6px;
+  background: #22374d;
+}
+.draftBoard details {
+  margin-top: 15px;
+}
+.draftBoard summary {
+  cursor: pointer;
+  color: #96eade;
+}
