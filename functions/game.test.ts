@@ -380,3 +380,35 @@ test("passing draft keeps nine independent AI picks", () => {
   assert.ok(picks.every((x) => x.team !== a.team));
   assert.equal(play(a, "next").club!.development!.picks.length, 9);
 });
+
+test("runner identities, total bases and plate appearances reconcile over 720 games", () => {
+  const cs = variedSeason().league!.clubs;
+  let outs = 0;
+  for (const c of cs) {
+    let runs = 0;
+    for (const b of c.bat) {
+      assert.equal(b.bases, b.h + b.doubles + 2 * b.triples + 3 * b.hr);
+      runs += b.r;
+      outs += b.ab - b.h + b.sf + b.cs + b.gdp;
+    }
+    assert.equal(runs, c.rf);
+  }
+  assert.equal(
+    outs,
+    cs.flatMap((c) => c.pitch).reduce((n, p) => n + p.outs, 0),
+  );
+  for (const key of ["sb", "cs", "sf", "gdp", "hbp"] as const)
+    assert.ok(
+      cs.some((c) => c.bat.some((b) => b[key] > 0)),
+      key,
+    );
+});
+
+function variedSeason() {
+  let seed = 51,
+    n: Save = structuredClone(s);
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  while ((n.league?.round ?? 0) < 144)
+    n = apply(n, { type: "season", id: 7, rev: n.rev }, rng);
+  return n;
+}

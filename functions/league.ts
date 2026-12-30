@@ -21,6 +21,14 @@ export function newLeague() {
       ra: 0,
       bat: Array.from({ length: 9 }, () => ({
         ab: 0,
+        r: 0,
+        sb: 0,
+        cs: 0,
+        hbp: 0,
+        sf: 0,
+        gdp: 0,
+        doubles: 0,
+        triples: 0,
         h: 0,
         hr: 0,
         bases: 0,
@@ -111,9 +119,26 @@ export function advance(
         )
           saveChance = true;
         const pitcher = l.clubs[defense].pitch[pi];
-        let bases = 0,
-          outs = 0;
+        const lineupStats = l.clubs[offense].bat;
+        const bases = [-1, -1, -1];
+        let outs = 0;
         while (outs < 3) {
+          const runner = bases[0];
+          if (runner >= 0 && bases[1] < 0 && next[side] < 150) {
+            const speed = profiles[offense][runner][3];
+            if (rng() < 0.025 + Math.max(0, speed - 45) * 0.003) {
+              bases[0] = -1;
+              const r = lineupStats[runner];
+              if (rng() < 0.4 + 0.0045 * speed) {
+                bases[1] = runner;
+                r.sb = (r.sb ?? 0) + 1;
+              } else {
+                r.cs = (r.cs ?? 0) + 1;
+                pitcher.outs++;
+                if (++outs === 3) break;
+              }
+            }
+          }
           const slot = next[side]++ % 9,
             i = clubs[offense].order?.[slot] ?? slot,
             b = l.clubs[offense].bat[i];
@@ -123,40 +148,79 @@ export function advance(
           );
           const v = next[side] > 150 ? 1 : rng();
           let scored = 0;
-          if (v < odds.walk) {
-            b.bb++;
-            pitcher.bb++;
-            lines[side].bb++;
-            if (bases === 7) scored = 1;
-            bases |= (bases + 1) & 7;
-          } else {
+          function score(id: number, hr = false) {
+            if (
+              id < 0 ||
+              (!hr && side === 1 && inning === 9 && runs[1] + scored > runs[0])
+            )
+              return;
+            const runner = lineupStats[id];
+            runner.r = (runner.r ?? 0) + 1;
+            scored++;
+          }
+          if (v < odds.walk || (v >= odds.k && v < odds.k + 0.009)) {
+            if (v < odds.walk) {
+              b.bb++;
+              pitcher.bb++;
+              lines[side].bb++;
+            } else b.hbp = (b.hbp ?? 0) + 1;
+            let forced = i;
+            for (let j = 0; j < 3 && forced >= 0; j++) {
+              const old = bases[j];
+              bases[j] = forced;
+              forced = old;
+            }
+            score(forced);
+          } else if (v < odds.hit) {
             b.ab++;
-            if (v < odds.hit) {
-              b.h++;
-              pitcher.h++;
-              lines[side].hits++;
-              const n =
-                v < odds.hr
-                  ? 4
-                  : v < odds.hr + odds.triple
-                    ? 3
-                    : v < odds.hr + odds.triple + 0.05
-                      ? 2
-                      : 1;
-              if (typeof b.bases === "number") b.bases += n;
-              if (n === 4) b.hr++;
-              // Bits 1..3 represent occupied bases; runners crossing home score.
-              const shifted = (bases * 2 + 1) << n;
-              bases = (shifted >> 1) & 7;
-              for (let x = shifted >> 4; x; x >>= 1) scored += x & 1;
-            } else {
+            b.h++;
+            pitcher.h++;
+            lines[side].hits++;
+            let n =
+              v < odds.hr
+                ? 4
+                : v < odds.hr + odds.triple
+                  ? 3
+                  : v < odds.hr + odds.triple + 0.05
+                    ? 2
+                    : 1;
+            if (side === 1 && inning === 9 && n < 4) {
+              const decisive = bases.filter((x) => x >= 0).reverse()[
+                runs[0] - runs[1]
+              ];
+              if (decisive !== undefined)
+                n = Math.min(n, 3 - bases.indexOf(decisive));
+            }
+            if (typeof b.bases === "number") b.bases += n;
+            if (n === 4) b.hr++;
+            if (n === 2) b.doubles = (b.doubles ?? 0) + 1;
+            if (n === 3) b.triples = (b.triples ?? 0) + 1;
+            for (let j = 2; j >= 0; j--) {
+              const id = bases[j];
+              bases[j] = -1;
+              if (j + n >= 3) score(id, n === 4);
+              else bases[j + n] = id;
+            }
+            if (n === 4) score(i, true);
+            else bases[n - 1] = i;
+          } else {
+            outs++;
+            pitcher.outs++;
+            if (v < odds.k) {
+              b.ab++;
+              pitcher.k++;
+              b.k++;
+            } else if (outs < 3 && bases[0] >= 0 && rng() < 0.19) {
+              b.ab++;
               outs++;
               pitcher.outs++;
-              if (v < odds.k) {
-                pitcher.k++;
-                b.k++;
-              }
-            }
+              bases[0] = -1;
+              b.gdp = (b.gdp ?? 0) + 1;
+            } else if (outs < 3 && bases[2] >= 0 && rng() < 0.32) {
+              score(bases[2]);
+              bases[2] = -1;
+              b.sf = (b.sf ?? 0) + 1;
+            } else b.ab++;
           }
           if (scored) {
             if (
