@@ -146,6 +146,20 @@ export function hallOfFame(input: Archive[]) {
       team: number;
       linked: boolean;
       seasons: number;
+      ab: number;
+      bases: number;
+      bb: number;
+      hbp: number;
+      sf: number;
+      runs: number;
+      steals: number;
+      rbi: number;
+      outs: number;
+      er: number;
+      walks: number;
+      allowed: number;
+      saves: number;
+      holds: number;
       hits: number;
       homers: number;
       wins: number;
@@ -164,6 +178,20 @@ export function hallOfFame(input: Archive[]) {
           team,
           linked: !!p.id,
           seasons: 0,
+          ab: 0,
+          bases: 0,
+          bb: 0,
+          hbp: 0,
+          sf: 0,
+          runs: 0,
+          steals: 0,
+          rbi: 0,
+          outs: 0,
+          er: 0,
+          walks: 0,
+          allowed: 0,
+          saves: 0,
+          holds: 0,
           hits: 0,
           homers: 0,
           wins: 0,
@@ -171,8 +199,28 @@ export function hallOfFame(input: Archive[]) {
           titles: [] as string[],
         };
         row.seasons++;
+        // Missing legacy columns propagate as unavailable rather than partial career totals.
+
         const bat = c.bat[slot],
           arm = c.pitch[slot - 9];
+        if (bat) {
+          row.ab += bat.ab;
+          row.bases += bat.bases;
+          row.bb += bat.bb;
+          row.hbp += bat.hbp;
+          row.sf += bat.sf;
+          row.runs += bat.r;
+          row.steals += bat.sb;
+          row.rbi += bat.rbi;
+        }
+        if (arm) {
+          row.outs += arm.outs;
+          row.er += arm.er;
+          row.walks += arm.bb;
+          row.allowed += arm.h;
+          row.saves += arm.save;
+          row.holds += arm.hld;
+        }
         row.hits += bat?.h ?? 0;
         row.homers += bat?.hr ?? 0;
         row.wins += arm?.w ?? 0;
@@ -191,9 +239,25 @@ export function hallOfFame(input: Archive[]) {
   });
   return {
     history,
-    players: [...roster.values()].sort(
-      (a, b) =>
-        b.titles.length - a.titles.length || a.name.localeCompare(b.name, "ko"),
-    ),
+    players: [...roster.values()]
+      .map((p) => {
+        const avg = p.hits / (p.ab || NaN),
+          obp = (p.hits + p.bb + p.hbp) / (p.ab + p.bb + p.hbp + p.sf || NaN),
+          slg = p.bases / (p.ab || NaN);
+        return {
+          ...p,
+          avg,
+          obp,
+          slg,
+          ops: obp + slg,
+          era: (27 * p.er) / (p.outs || NaN),
+          whip: (3 * (p.allowed + p.walks)) / (p.outs || NaN),
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.titles.length - a.titles.length ||
+          a.name.localeCompare(b.name, "ko"),
+      ),
   };
 }

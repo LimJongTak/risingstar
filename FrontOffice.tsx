@@ -199,7 +199,23 @@ function Hall({ s, local }: { s: Save; local: boolean }) {
     [notice, setNotice] = useState(""),
     [query, setQuery] = useState(""),
     [metric, setMetric] = useState(0);
-  const stats = ["hits", "homers", "wins", "strikeouts"] as const;
+  const stats = [
+    "hits",
+    "homers",
+    "wins",
+    "strikeouts",
+    "runs",
+    "steals",
+    "rbi",
+    "saves",
+    "holds",
+    "avg",
+    "obp",
+    "slg",
+    "ops",
+    "era",
+    "whip",
+  ] as const;
   async function load() {
     if (loading) return;
     setLoading(true);
@@ -233,9 +249,20 @@ function Hall({ s, local }: { s: Save; local: boolean }) {
   }
   const value = (p: ReturnType<typeof hallOfFame>["players"][number]) =>
     metric === 0 ? p.titles.length : p[stats[metric - 1]];
+  const lower = metric >= 14;
+  const fmt = (n: number, d = 0) => (Number.isFinite(n) ? n.toFixed(d) : "–");
   const rows = (data?.players ?? [])
-    .filter((p) => p.name.includes(query.trim()) && value(p) > 0)
-    .sort((a, b) => value(b) - value(a));
+    .filter(
+      (p) =>
+        p.name.includes(query.trim()) &&
+        Number.isFinite(value(p)) &&
+        (lower
+          ? p.outs >= 432
+          : metric >= 10
+            ? p.ab + p.bb + (p.hbp || 0) + (p.sf || 0) >= 446
+            : value(p) > 0),
+    )
+    .sort((a, b) => (lower ? 1 : -1) * (value(a) - value(b)));
   return (
     <details className="winter hall">
       <summary>명예의 전당 · 역대 수상자와 통산 기록</summary>
@@ -264,13 +291,28 @@ function Hall({ s, local }: { s: Save; local: boolean }) {
               value={metric}
               onChange={(e) => setMetric(+e.target.value)}
             >
-              {["수상 횟수", "안타", "홈런", "승리", "탈삼진"].map(
-                (label, i) => (
-                  <option key={label} value={i}>
-                    {label}
-                  </option>
-                ),
-              )}
+              {[
+                "수상 횟수",
+                "안타",
+                "홈런",
+                "승리",
+                "탈삼진",
+                "득점",
+                "도루",
+                "타점",
+                "세이브",
+                "홀드",
+                "타율",
+                "출루율",
+                "장타율",
+                "OPS",
+                "ERA",
+                "WHIP",
+              ].map((label, i) => (
+                <option key={label} value={i}>
+                  {label}
+                </option>
+              ))}
             </select>
             <input
               aria-label="명예의 전당 선수 검색"
@@ -278,17 +320,39 @@ function Hall({ s, local }: { s: Save; local: boolean }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <p>집계된 시즌 기준 상위 10명 · 최근 소속</p>
+            <p>
+              집계된 시즌 기준 상위 10명 · 최근 소속 · 비율 순위는 통산 446타석
+              또는 144이닝 이상 · 미기록 –
+            </p>
             {!rows.length && <p>일치하는 기록 없음</p>}
             {rows.slice(0, 10).map((p) => (
               <details key={p.key}>
                 <summary>
                   {p.titles.length >= 3 ? "★ " : ""}
-                  {p.name} · {teams[p.team]} · {value(p)}
+                  {p.name} · {teams[p.team]} ·{" "}
+                  {fmt(value(p), lower ? 2 : metric >= 10 ? 3 : 0)}
                 </summary>
                 <p>
                   {p.seasons}시즌 {!p.linked ? "(ID 없음)" : ""} · 안타 {p.hits}{" "}
                   / 홈런 {p.homers} / 승 {p.wins} / 탈삼진 {p.strikeouts}
+                  {p.ab > 0 && (
+                    <>
+                      <br />
+                      타율 {fmt(p.avg, 3)} · 출루율 {fmt(p.obp, 3)} · 장타율{" "}
+                      {fmt(p.slg, 3)} · OPS {fmt(p.ops, 3)}
+                      <br />
+                      득점 {fmt(p.runs)} · 도루 {fmt(p.steals)} · 타점{" "}
+                      {fmt(p.rbi)}
+                    </>
+                  )}
+                  {p.outs > 0 && (
+                    <>
+                      <br />
+                      {Math.floor(p.outs / 3)}.{p.outs % 3}이닝 · ERA{" "}
+                      {fmt(p.era, 2)} · WHIP {fmt(p.whip, 2)} · 세이브{" "}
+                      {fmt(p.saves)} · 홀드 {fmt(p.holds)}
+                    </>
+                  )}
                 </p>
                 {p.titles.map((title) => (
                   <div key={title}>{title}</div>

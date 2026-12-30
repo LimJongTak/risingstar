@@ -545,3 +545,37 @@ test("hall deduplicates years and tracks a traded player without merging namesak
   );
   assert.equal(hallOfFame([]).players.length, 0);
 });
+
+test("career ratios use combined denominators and preserve missing columns", () => {
+  const s = offseason(),
+    a = archive(s, allTeams(s));
+  a.teams[0].players[0].id = "bat";
+  a.teams[0].players[9].id = "arm";
+  const b = structuredClone(a);
+  b.year++;
+  for (const c of [a, b]) {
+    Object.assign(c.teams[0].bat[0], {
+      ab: c === a ? 10 : 90,
+      h: 5,
+      bases: 8,
+      bb: 1,
+      hbp: 1,
+      sf: 0,
+    });
+    Object.assign(c.teams[0].pitch[0], {
+      outs: c === a ? 9 : 45,
+      er: 1,
+      bb: 1,
+      h: 2,
+    });
+  }
+  Reflect.deleteProperty(a.teams[0].bat[0], "sb");
+  const h = hallOfFame([a, b]).players,
+    x = h.find((p) => p.key === "id:bat")!,
+    y = h.find((p) => p.key === "id:arm")!;
+  assert.equal(x.avg, 0.1);
+  assert.equal(x.ops, 14 / 104 + 0.16);
+  assert.ok(Number.isNaN(x.steals));
+  assert.equal(y.era, 1);
+  assert.equal(y.whip, 1 / 3);
+});
