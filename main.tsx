@@ -1,3 +1,4 @@
+import { ratings, cost, potential, labels } from "./functions/skills";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { apply, teams, type Save } from "./functions/game";
@@ -45,9 +46,9 @@ function App() {
       stop();
     };
   }, [mode]);
-  function command(type: string, id?: number) {
+  function command(type: string, id?: number, focus?: number) {
     run(async () => {
-      const data = { type, team, name, id, rev: s?.rev };
+      const data = { type, team, name, id, focus, rev: s?.rev };
       if (mode === "cloud")
         return (await import("./client")).send(
           JSON.parse(JSON.stringify(data)),
@@ -220,19 +221,52 @@ function App() {
                   <strong>
                     {p.name} · {p.pos}
                   </strong>
-                  <button
-                    disabled={busy || !s.actions || s.funds < 50 || p.ovr >= 99}
-                    onClick={() => command("train", i)}
+                  <small title="잠재력 도달 후 훈련 4회 추가">
+                    잠재 {potential(s.team, i)}
+                  </small>
+                  <div
+                    style={{
+                      gridColumn: "1/-1",
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                    }}
                   >
-                    훈련
-                  </button>
+                    {ratings(p, s.team, i).map((v, j) => (
+                      <button
+                        key={j}
+                        aria-pressed={p.focus === j}
+                        disabled={
+                          busy ||
+                          !s.actions ||
+                          s.funds < 50 ||
+                          v >= 99 ||
+                          (p.focus !== undefined && p.focus !== j)
+                        }
+                        onClick={() => command("train", i, j)}
+                      >
+                        {labels(i)[j]} <b>{v}</b>
+                        <progress
+                          style={{ display: "block" }}
+                          max={99}
+                          value={v}
+                          aria-label={labels(i)[j]}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <small style={{ gridColumn: "1/-1" }}>
+                    {p.focus === undefined
+                      ? "능력치를 눌러 훈련"
+                      : labels(i)[p.focus] + " 집중 훈련"}{" "}
+                    · 회당 50만원
+                  </small>
                   <progress
                     aria-label={p.name + " 숙련도"}
                     value={p.xp}
-                    max={Math.floor(p.ovr / 10)}
+                    max={cost(p, s.team, i)}
                   />
                   <small>
-                    숙련도 {p.xp} / {Math.floor(p.ovr / 10)}
+                    숙련도 {p.xp} / {cost(p, s.team, i)}
                   </small>
                 </article>
               ),

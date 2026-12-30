@@ -108,3 +108,28 @@ test("full season reconciles records, rewards and cap", () => {
       cs.flatMap((c) => c.pitch).reduce((a, b) => a + b[key], 0),
     );
 });
+
+import { ratings, thresholds, cost, train } from "./skills";
+test("legacy progress and focused growth", () => {
+  const old = structuredClone(s);
+  old.players[0].xp = 4;
+  const before = ratings(old.players[0], 0, 0);
+  const n = apply(old, { ...cmd, focus: 1 });
+  assert.equal(n.players[0].skills![1], before[1] + 4);
+  assert.equal(n.players[0].ovr, 56);
+  assert.equal(old.players[0].xp, 4);
+  assert.throws(() => apply(s, { ...cmd, focus: 4 }));
+  assert.throws(() => apply(apply(s, cmd), { ...cmd, rev: 1, focus: 2 }));
+});
+test("cap and potential", () => {
+  const p = { ovr: 98, xp: 12 };
+  assert.equal(cost(p, 0, 0), 13);
+  train(p, 0, 0, 2);
+  assert.deepEqual(ratings(p, 0, 0), [99, 99, 99, 99]);
+});
+test("same overall different hitting profiles", () => {
+  const p = [70, 70, 70, 70];
+  const a = thresholds([80, 60, 70, 70], p),
+    b = thresholds([60, 80, 70, 70], p);
+  assert.ok(a.hit > b.hit && a.hr < b.hr);
+});

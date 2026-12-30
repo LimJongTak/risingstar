@@ -1,7 +1,8 @@
+import { ratings, thresholds } from "./skills";
 type Club = {
   order?: number[];
   rotation?: number[];
-  players: { ovr: number }[];
+  players: { ovr: number; skills?: number[] }[];
 };
 export function newLeague() {
   return {
@@ -48,6 +49,9 @@ export function advance(
   rng: () => number,
 ) {
   if (l.round >= 144) throw Error("시즌 종료");
+  const profiles = clubs.map((c, j) =>
+    c.players.map((p, i) => ratings(p, j, i)),
+  );
   for (const [away, home] of schedule(l.round)) {
     const runs = [0, 0],
       next = [0, 0],
@@ -68,24 +72,30 @@ export function advance(
           const slot = next[side]++ % 9,
             i = clubs[offense].order?.[slot] ?? slot,
             b = l.clubs[offense].bat[i];
-          const edge =
-            (clubs[offense].players[i].ovr -
-              clubs[defense].players[9 + pi].ovr) *
-            0.0018;
+          const odds = thresholds(
+            profiles[offense][i],
+            profiles[defense][9 + pi],
+          );
           const v = next[side] > 150 ? 1 : rng();
           let scored = 0;
-          if (v < 0.085) {
+          if (v < odds.walk) {
             b.bb++;
             pitcher.bb++;
             if (bases === 7) scored = 1;
             bases |= (bases + 1) & 7;
           } else {
             b.ab++;
-            if (v < 0.335 + edge) {
+            if (v < odds.hit) {
               b.h++;
               pitcher.h++;
               const n =
-                v < 0.115 + edge * 0.2 ? 4 : v < 0.13 ? 3 : v < 0.18 ? 2 : 1;
+                v < odds.hr
+                  ? 4
+                  : v < odds.hr + odds.triple
+                    ? 3
+                    : v < odds.hr + odds.triple + 0.05
+                      ? 2
+                      : 1;
               if (n === 4) b.hr++;
               // Bits 1..3 represent occupied bases; runners crossing home score.
               const shifted = (bases * 2 + 1) << n;
@@ -94,7 +104,7 @@ export function advance(
             } else {
               outs++;
               pitcher.outs++;
-              if (v < 0.54) {
+              if (v < odds.k) {
                 pitcher.k++;
                 b.k++;
               }

@@ -1,4 +1,5 @@
 import { advance, newLeague, type League } from "./league";
+import { train, labels, type Athlete } from "./skills";
 export const teams = [
   "KIA 타이거즈",
   "LG 트윈스",
@@ -19,7 +20,7 @@ export function start(team: number, name: string) {
     !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)
   )
     throw Error("구단과 닉네임을 확인하세요.");
-  const players =
+  const players: (Athlete & { name: string; pos: string })[] =
     "포수 1루수 2루수 3루수 유격수 좌익수 중견수 우익수 지명타자 선발 선발 선발 선발 선발 중계 중계 마무리"
       .split(" ")
       .map((pos, i) => ({
@@ -98,12 +99,13 @@ export function apply(
       throw Error("훈련 조건을 확인하세요.");
     s.actions--;
     s.funds -= 50;
-    p.xp++;
-    if (p.xp >= Math.floor(p.ovr / 10)) {
-      p.xp = 0;
-      p.ovr++;
-    }
-    s.last = p.name + " 훈련 완료 · 숙련도 +1";
+    const focus = d.focus === undefined ? (p.focus ?? 0) : d.focus;
+    const grew = train(p, s.team, d.id, focus);
+    s.last =
+      p.name +
+      " · " +
+      labels(d.id)[focus] +
+      (grew ? " 성장 완료 · OVR +1" : " 훈련 · 숙련도 +1");
   } else if (d.type === "play") {
     const power =
       s.players.reduce((sum, p) => sum + p.ovr, 0) / s.players.length;
