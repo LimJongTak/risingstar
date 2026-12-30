@@ -1,4 +1,5 @@
 import "./next.css";
+import { PlayerArt, Portrait } from "./PlayerArt";
 import FrontOffice from "./FrontOffice";
 import { archive } from "./functions/front";
 import { rosters } from "./functions/game";
@@ -176,7 +177,7 @@ function App() {
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>5.5 / CLUB</small>
+        <small>5.5.1 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -433,6 +434,8 @@ function App() {
               {s.players.map((p, i) =>
                 filter && filter !== (i < 9 ? 1 : 2) ? null : (
                   <article key={i}>
+                    <PlayerArt team={s.team} name={p.name} slot={i} />
+                    <Portrait name={p.name} pid={p.playerId} />
                     <div className="athleteClub">
                       <Crest id={s.team} />
                       {teams[s.team]}

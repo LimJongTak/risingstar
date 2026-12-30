@@ -1024,3 +1024,43 @@ body:has(.rs5) {
   color: #cdff79;
   font-size: 13px;
 }
+
+.playerArt {
+  display: block;
+  width: min(100%, 178px);
+  height: auto;
+  margin: auto;
+  filter: drop-shadow(0 6px 8px #0005);
+}
+.cardFace {
+  position: relative;
+}
+.cardFace .team-emblem {
+  position: absolute;
+  top: 22px;
+  right: 0;
+  width: 24%;
+  height: auto;
+  max-width: 48px;
+  margin: 0;
+}
+.portrait55 {
+  text-align: center;
+  margin: 8px 0;
+}
+.portrait55 summary {
+  cursor: pointer;
+  color: #cbf486;
+  font-size: 12px;
+}
+.portrait55 img {
+  margin: 8px auto;
+  display: block;
+  border-radius: 14px;
+}
+.portrait55 small {
+  display: block;
+}
+.albumCard .playerArt {
+  width: min(100%, 150px);
+}

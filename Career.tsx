@@ -41,6 +41,23 @@ export function CareerPanel({
     n = p.gear?.[j] ?? 0,
     q = backup(s, i),
     clubs = rosters(s);
+  function cardSlot(k: string) {
+    const pid = c.cardIds?.[k];
+    if (pid) {
+      for (const club of clubs) {
+        const idx = club.players.findIndex((a) => a.playerId === pid);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+    const label = k.split(" · ")[1] ?? "";
+    const team = teams.findIndex((n) => label.startsWith(n + " "));
+    if (team < 0) return -1;
+    const match = clubs[team].players
+      .map((p, i) => (p.name === label.slice(teams[team].length + 1) ? i : -1))
+      .filter((i) => i >= 0);
+    return match.length === 1 ? match[0] : -1;
+  }
   const ps = c.october;
   const fx = c.forgeEffect;
   const send = (type: string, id?: number, x?: number) => {
@@ -414,7 +431,11 @@ export function CareerPanel({
               10장 · {rules.price * 10}만원
             </button>
             {c.latest?.length ? (
-              <Pulls key={c.packRev ?? c.latest.join()} cards={c.latest} />
+              <Pulls
+                key={c.packRev ?? c.latest.join()}
+                cards={c.latest}
+                slot={cardSlot}
+              />
             ) : (
               <p>최근 뽑기 기록 없음</p>
             )}
@@ -466,7 +487,7 @@ export function CareerPanel({
                         background: `linear-gradient(135deg,${mvp ? "#825610" : k.includes(" 올스타 ") ? "#563780" : "#204977"},#0d1729)`,
                       }}
                     >
-                      <CardFace label={k} />
+                      <CardFace label={k} slot={cardSlot(k)} />
                       <div className="albumLevel">
                         <b>+{lvl}</b>
                         <progress

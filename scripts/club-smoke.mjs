@@ -102,6 +102,12 @@ try {
   }
   assert.match(await page.locator(".gameNo").innerText(), /001/);
   await navigate("training");
+  const pics = page.locator("article svg.playerArt");
+  assert.equal(await pics.count(), 17);
+  assert.equal(
+    await pics.evaluateAll((ns) => new Set(ns.map((n) => n.dataset.pose)).size),
+    7,
+  );
   await page.goBack();
   await page.locator(".gameNo").waitFor();
   await navigate("training");
@@ -190,6 +196,17 @@ try {
   assert.equal(await page.locator(".pulls [data-rank]").count(), 1);
   await page.locator(".pulls .cardFace img").first().waitFor();
   await page.locator(".albumCard .cardFace img").first().waitFor();
+  const faces = page.locator(".pulls .playerArt,.albumCard .playerArt");
+  assert.equal(await faces.count(), 2);
+  assert.ok(
+    await faces.evaluateAll((ns) =>
+      ns.every(
+        (n) =>
+          n.getBoundingClientRect().height > 20 &&
+          n.dataset.pose === ns[0].dataset.pose,
+      ),
+    ),
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(
     await page

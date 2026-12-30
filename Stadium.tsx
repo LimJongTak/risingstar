@@ -1,3 +1,4 @@
+import { PlayerArt } from "./PlayerArt";
 import { useEffect, useState } from "react";
 import { teams, rosters, type Save } from "./functions/game";
 import { schedule, type League } from "./functions/league";
@@ -309,20 +310,31 @@ export function Stadium({
     </section>
   );
 }
-export function CardFace({ label }: { label: string }) {
+export function CardFace({ label, slot }: { label: string; slot: number }) {
   const [season, detail = ""] = label.split(" · ");
   const id = teams.findIndex((t) => detail.startsWith(t + " "));
   if (id < 0) return <strong>{label}</strong>;
   return (
     <div className="cardFace">
       <small>{season}</small>
+      <PlayerArt
+        team={id}
+        name={detail.slice(teams[id].length + 1).split(" #")[0]}
+        slot={slot}
+      />
       <Crest id={id} />
       <strong>{detail.slice(teams[id].length + 1).split(" #")[0]}</strong>
       <span>{teams[id]}</span>
     </div>
   );
 }
-export function Pulls({ cards }: { cards: string[] }) {
+export function Pulls({
+  cards,
+  slot,
+}: {
+  cards: string[];
+  slot: (k: string) => number;
+}) {
   return (
     <section aria-label="카드 개봉 결과">
       <div className="pack52" role="status">
@@ -342,7 +354,7 @@ export function Pulls({ cards }: { cards: string[] }) {
             <span aria-hidden="true" className="crest52">
               {k.includes(" MVP ") ? "♛" : k.includes(" 올스타 ") ? "★" : "◆"}
             </span>
-            <CardFace label={k} />
+            <CardFace label={k} slot={slot(k)} />
           </div>
         ))}
       </div>

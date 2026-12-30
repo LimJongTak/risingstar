@@ -199,3 +199,41 @@ export function PlayerArt({
     </svg>
   );
 }
+
+const reference: Record<string, string> = {
+  김태군: "78122",
+  홍창기: "66108",
+  박민: "50657",
+  전병우: "65586",
+  원태인: "69446",
+  박시후: "50812",
+  박동원: "79365",
+  정수빈: "79231",
+  배정대: "64166",
+  양의지: "76232",
+  오태곤: "60558",
+  구자욱: "62404",
+  최지훈: "50854",
+  문승원: "62869",
+  김기연: "66112",
+  김상수: "79402",
+  천현재: "52208",
+  김호령: "65653",
+};
+export function Portrait({ name, pid }: { name: string; pid?: string }) {
+  const code = reference[name];
+  if (!code || (pid && pid !== `P${code}`)) return null;
+  return (
+    <details className="portrait55">
+      <summary>실제 선수 프로필 보기</summary>
+      <img
+        loading="lazy"
+        alt={name + " 프로필"}
+        width={124}
+        height={156}
+        src={`/portraits/${code}.webp`}
+      />
+      <small>KBO 프로필 기준 · 게임 소속과 다를 수 있음</small>
+    </details>
+  );
+}
