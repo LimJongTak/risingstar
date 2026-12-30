@@ -174,6 +174,12 @@ test("gear reset vs guard protection and history", () => {
   assert.equal(play(a, "forge").players[0].gear![0], 0);
   const safe = play(play(a, "ticket"), "guard");
   assert.equal(safe.players[0].gear![0], 1);
+  assert.equal(a.club!.forgeEffect?.ok, true);
+  assert.equal(a.club!.forgeEffect?.rev, a.rev);
+  assert.equal(play(a, "forge").club!.forgeEffect?.to, 0);
+  assert.equal(safe.club!.forgeEffect?.guard, true);
+  assert.equal(safe.club!.forgeEffect?.ok, false);
+  assert.equal(safe.club!.forgeEffect?.to, 1);
   assert.equal(safe.club!.guards, 0);
   assert.equal(safe.club!.forgeLog.length, 2);
   assert.throws(() => play(a, "guard"));

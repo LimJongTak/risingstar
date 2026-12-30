@@ -43,6 +43,15 @@ export function career() {
     equipped: {} as Record<number, string>,
     levels: {} as Record<string, number>,
     latest: [] as string[],
+    forgeEffect: null as null | {
+      rev: number;
+      name: string;
+      slot: number;
+      from: number;
+      to: number;
+      guard: boolean;
+      ok: boolean;
+    },
     forgeLog: [] as string[],
     contracts: [] as string[],
     bids: {} as Record<number, number>,
@@ -270,6 +279,15 @@ export function action(
     if (guard) c.guards--;
     const ok = rng() * 100 < rules.rates[n];
     gear[j] = ok ? n + 1 : guard ? n : 0;
+    c.forgeEffect = {
+      rev: s.rev,
+      name: p.name,
+      slot: j,
+      from: n,
+      to: gear[j],
+      guard: !!guard,
+      ok,
+    };
     const log = (c.forgeLog ??= []);
     log.unshift(
       `${c.year} · ${p.name} · 장비 ${j + 1} · +${n} → +${gear[j]} ${guard ? "보호권 사용" : ""}`,

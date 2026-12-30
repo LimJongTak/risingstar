@@ -40,6 +40,7 @@ export function CareerPanel({
     n = p.gear?.[j] ?? 0,
     q = backup(s, i),
     clubs = rosters(s);
+  const fx = c.forgeEffect;
   const send = (type: string, id?: number, x?: number) => {
     if (!busy) go(type, id, x);
   };
@@ -203,6 +204,43 @@ export function CareerPanel({
               </>
             )}
           </>
+        )}
+        {tab === 2 && fx && (
+          <div
+            key={fx.rev}
+            className="spark52"
+            role="status"
+            data-outcome={
+              fx.ok
+                ? fx.to === 7
+                  ? "legend"
+                  : "success"
+                : fx.guard
+                  ? "protected"
+                  : "reset"
+            }
+          >
+            <div aria-hidden="true" className="seal52">
+              {fx.ok ? (fx.to === 7 ? "✦" : "✧") : fx.guard ? "⬡" : "×"}
+            </div>
+            <div>
+              <small>
+                최근 강화 · {fx.name} / 장비 {fx.slot + 1}
+              </small>
+              <br />
+              <strong>
+                {fx.ok
+                  ? fx.to === 7
+                    ? "다이아 레전드 달성"
+                    : "강화 성공"
+                  : fx.guard
+                    ? "보호 발동"
+                    : "강화 실패"}{" "}
+                · +{fx.from} → +{fx.to}
+              </strong>
+              {fx.guard && <div>보호권 1장 사용</div>}
+            </div>
+          </div>
         )}
         {tab === 2 && (
           <details>
