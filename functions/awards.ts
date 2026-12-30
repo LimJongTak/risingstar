@@ -60,6 +60,21 @@ export function awards(a: Archive) {
       (p) => p.outs,
       -1,
     ),
+    top(
+      "다승왕",
+      arms.filter((p) => p.w > 0),
+      (p) => p.w,
+    ),
+    top(
+      "세이브왕",
+      arms.filter((p) => p.save > 0),
+      (p) => p.save,
+    ),
+    top(
+      "QS 1위",
+      arms.filter((p) => p.qs > 0),
+      (p) => p.qs,
+    ),
     top("WHIP", starters, (p) => (3 * (p.h + p.bb)) / p.outs, 3, true),
   ];
 }

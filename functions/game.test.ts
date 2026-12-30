@@ -165,7 +165,7 @@ test("failed FA bid stays fixed and charges only on success", () => {
   const c = play(a, "fa3", 5, 0, 0);
   assert.equal(c.funds, 4000);
   const d = play(c, "fa4", 5);
-  assert.equal(d.funds, 1000);
+  assert.equal(d.funds, 820); // 3000 prepaid + 180 compensation
   assert.equal(d.players[5].name, "김민혁");
   assert.throws(() => play(d, "fa", 5));
 });
@@ -335,4 +335,40 @@ test("renewal protects veteran; retirement keeps gear", () => {
   assert.equal(n.players[0].gear![0], 5);
   assert.equal(n.players[1].ovr, a.players[1].ovr + 1);
   assert.equal(play(play(a, "renew", 0, 1), "next").players[0].age, 40);
+});
+
+import { feeQuote } from "./career";
+test("cash compensation tiers and affordability", () => {
+  assert.deepEqual(
+    [0, 1, 3].map((i) => feeQuote(i).cash),
+    [180, 360, 900],
+  );
+  assert.throws(() => play({ ...s, funds: 3179 }, "fa4", 5));
+  assert.equal(play({ ...s, funds: 3180 }, "fa4", 5).funds, 0);
+});
+test("pitcher decisions reconcile and box matches final", () => {
+  let a: Save = structuredClone(s);
+  while ((a.league?.round ?? 0) < 144) {
+    a = play(a, "season", 7);
+    const z = a.league!,
+      box = z.box!;
+    const scores = z.last.split(":").map(Number);
+    box.lines.forEach((line, i) =>
+      assert.equal(
+        line.runs.reduce((a, b) => a + b, 0),
+        scores[i + 1],
+      ),
+    );
+  }
+  for (const c of a.league!.clubs) {
+    assert.equal(
+      c.pitch.reduce((n, p) => n + p.w, 0),
+      c.w,
+    );
+    assert.equal(
+      c.pitch.reduce((n, p) => n + p.loss, 0),
+      c.l,
+    );
+    assert.ok(c.pitch.reduce((n, p) => n + p.save, 0) <= c.w);
+  }
 });

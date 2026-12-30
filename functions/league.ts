@@ -8,6 +8,11 @@ export function newLeague() {
   return {
     round: 0,
     last: "",
+    box: null as null | {
+      teams: number[];
+      lines: { runs: number[]; hits: number; bb: number }[];
+      events: string[];
+    },
     clubs: Array.from({ length: 10 }, () => ({
       w: 0,
       l: 0,
@@ -25,6 +30,10 @@ export function newLeague() {
       })),
       pitch: Array.from({ length: 8 }, () => ({
         outs: 0,
+        w: 0,
+        loss: 0,
+        save: 0,
+        qs: 0,
         er: 0,
         k: 0,
         h: 0,
@@ -70,6 +79,16 @@ export function advance(
     ),
   );
   for (const [away, home] of schedule(l.round)) {
+    const lines = [0, 1].map(() => ({ runs: [] as number[], hits: 0, bb: 0 })),
+      events: string[] = [];
+    const starters = [away, home].map(
+        (id) => clubs[id].rotation?.[l.round % 5] ?? l.round % 5,
+      ),
+      active = starters.slice(),
+      allowed = [0, 0];
+    let winner = 0,
+      loser = 0,
+      saveChance = false;
     const runs = [0, 0],
       next = [0, 0],
       ids = [away, home];
@@ -82,6 +101,15 @@ export function advance(
             inning <= 6
               ? (clubs[defense].rotation?.[l.round % 5] ?? l.round % 5)
               : inning - 2;
+        const pitching = 1 - side;
+        active[pitching] = pi;
+        lines[side].runs.push(0);
+        if (
+          inning === 9 &&
+          runs[pitching] > runs[side] &&
+          runs[pitching] - runs[side] <= 3
+        )
+          saveChance = true;
         const pitcher = l.clubs[defense].pitch[pi];
         let bases = 0,
           outs = 0;
@@ -98,6 +126,7 @@ export function advance(
           if (v < odds.walk) {
             b.bb++;
             pitcher.bb++;
+            lines[side].bb++;
             if (bases === 7) scored = 1;
             bases |= (bases + 1) & 7;
           } else {
@@ -105,6 +134,7 @@ export function advance(
             if (v < odds.hit) {
               b.h++;
               pitcher.h++;
+              lines[side].hits++;
               const n =
                 v < odds.hr
                   ? 4
@@ -128,13 +158,39 @@ export function advance(
               }
             }
           }
+          if (scored) {
+            if (
+              runs[side] <= runs[pitching] &&
+              runs[side] + scored > runs[pitching]
+            ) {
+              winner = active[side];
+              loser = pi;
+            }
+            if (inning <= 6) allowed[pitching] += scored;
+            lines[side].runs[inning - 1] += scored;
+            events.push(
+              `${inning}회${side ? "말" : "초"} · ${i + 1}번 슬롯 · +${scored}점 · ${runs[0] + (side ? 0 : scored)} : ${runs[1] + (side ? scored : 0)}`,
+            );
+          }
           runs[side] += scored;
           b.rbi += scored;
           pitcher.er += scored;
           if (side === 1 && inning === 9 && runs[1] > runs[0]) break;
         }
       }
+    if (ids.includes(user))
+      l.box = { teams: ids, lines, events: events.slice(-20) };
     ids.forEach((id, i) => {
+      const staff = l.clubs[id].pitch,
+        starter = staff[starters[i]];
+      if (allowed[i] <= 3) starter.qs = (starter.qs ?? 0) + 1;
+      if (runs[i] > runs[1 - i]) {
+        staff[winner].w = (staff[winner].w ?? 0) + 1;
+        if (saveChance && active[i] === 7 && winner !== 7)
+          staff[7].save = (staff[7].save ?? 0) + 1;
+      }
+      if (runs[i] < runs[1 - i])
+        staff[loser].loss = (staff[loser].loss ?? 0) + 1;
       const c = l.clubs[id],
         a = runs[i],
         b = runs[1 - i];

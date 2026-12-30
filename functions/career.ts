@@ -14,6 +14,16 @@ export const signings: Record<number, Record<number, string>> = {
   8: {},
   9: { 6: "김호령" },
 };
+// Fictional compensation tiers; not a claim about real KBO registrations.
+export function feeQuote(index: number) {
+  const tier = ["C", "B", "B", "A", "A", "B", "C"][index];
+  const salary = [120, 180, 200, 300, 280, 220, 150][index];
+  return {
+    tier,
+    salary,
+    cash: salary * (tier === "A" ? 3 : tier === "B" ? 2 : 1.5),
+  };
+}
 export const market = [
   "김민혁",
   "오윤석",
@@ -293,7 +303,8 @@ export function action(
     check(j >= 0 && j < market.length);
     const years = type === "fa" ? 2 : type === "fa3" ? 3 : 4,
       amount = [0, 0, 1200, 2000, 3000][years];
-    check(s.funds >= amount);
+    const fee = feeQuote(j);
+    check(s.funds >= amount + fee.cash);
     check(slots[j] === i && !c.signed.includes(j) && !c.bench[i]);
     const bids = (c.bids ??= {});
     const rival = (bids[j] ??= rng() < 0.4 ? 1200 : rng() < 0.6 ? 2000 : 3000);
@@ -301,9 +312,9 @@ export function action(
       s.last = `${market[j]} 보류 · 경쟁 제안 ${rival}만원 · 지출 없음`;
       return;
     }
-    pay(amount);
+    pay(amount + fee.cash);
     (c.contracts ??= []).unshift(
-      `${market[j]} · ${c.year}~${c.year + years - 1} · ${amount}만원 선납`,
+      `${market[j]} · ${c.year}~${c.year + years - 1} · ${amount}만원 선납 · ${fee.tier}등급 현금 보상 ${fee.cash}만원`,
     );
     c.bench[i] = p;
     s.players[i] = {

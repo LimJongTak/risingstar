@@ -1,3 +1,4 @@
+import { feeQuote } from "./functions/career";
 import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
 import { archive } from "./functions/front";
@@ -302,7 +303,7 @@ export function CareerPanel({
                 </button>
               );
             })}
-            <h3>모의 FA · 총액 선납</h3>
+            <h3>모의 FA · 총액 선납 + 현금 보상</h3>
             {[1200, 2000, 3000].map((v, z) => (
               <button
                 key={z}
@@ -313,8 +314,8 @@ export function CareerPanel({
               </button>
             ))}
             <p>
-              경쟁 제안 미달 시 차감 없음 · 계약 기간은 기록용이며 만료 시 자동
-              이탈하지 않습니다.
+              가상 등급·전년도 연봉 기준 현금 보상 A 300% / B 200% / C 150% ·
+              경쟁 제안 미달 시 차감 없음
             </p>
             {c.contracts?.map((v) => <p key={v}>{v}</p>)}
             <p>
@@ -325,17 +326,19 @@ export function CareerPanel({
                 key={k}
                 disabled={
                   !!r ||
-                  s.funds < [1200, 2000, 3000][deal] ||
+                  s.funds < [1200, 2000, 3000][deal] + feeQuote(k).cash ||
                   !!c.bench[slots[k]] ||
                   c.signed.includes(k)
                 }
                 onClick={() =>
                   confirm(
-                    `${v} · ${deal + 2}년 ${[1200, 2000, 3000][deal]}만원 제안?`,
+                    `${v} · ${deal + 2}년 ${[1200, 2000, 3000][deal]}만원 + 보상 ${feeQuote(k).cash}만원 제안?`,
                   ) && send(["fa", "fa3", "fa4"][deal], slots[k], k)
                 }
               >
-                {v} · {s.players[slots[k]].pos}{" "}
+                {v} · {s.players[slots[k]].pos} · {feeQuote(k).tier}등급 · 보상{" "}
+                {feeQuote(k).cash}만원 · 총{" "}
+                {[1200, 2000, 3000][deal] + feeQuote(k).cash}만원{" "}
                 {c.bids?.[k] ? `경쟁 ${c.bids[k]}만원` : ""}
               </button>
             ))}
