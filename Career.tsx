@@ -1,3 +1,4 @@
+import { defaults } from "./functions/live";
 import { GearGallery } from "./GearGallery";
 import { useState } from "react";
 import { teams, rosters, type Save } from "./functions/game";
@@ -12,10 +13,12 @@ import {
   slots,
 } from "./functions/career";
 export function CareerPanel({
+  rules = defaults,
   s,
   busy,
   go,
 }: {
+  rules?: typeof defaults;
   s: Save;
   busy: boolean;
   go: (t: string, id?: number, j?: number) => void;
@@ -146,8 +149,8 @@ export function CareerPanel({
             {n < 7 && (
               <>
                 <p>
-                  {grades[n + 1]} 성공 {odds[n]}% · {prices[n]}만원 · 부품{" "}
-                  {materials[n]}개
+                  {grades[n + 1]} 성공 {rules.rates[n]}% · {prices[n]}만원 ·
+                  부품 {materials[n]}개
                 </p>
                 <button
                   disabled={!n || !c.guards}
@@ -186,20 +189,28 @@ export function CareerPanel({
         )}
         {tab === 3 && (
           <>
-            <p>수집 전용 · 시즌 75% / 올스타 20% / MVP 5%</p>
+            <p>
+              수집 전용 · 시즌 {100 - rules.star - rules.mvp}% / 올스타{" "}
+              {rules.star}% / MVP {rules.mvp}%
+            </p>
             <button
-              disabled={s.funds < 250 || Object.keys(c.cards).length >= 500}
+              disabled={
+                s.funds < rules.price || Object.keys(c.cards).length >= 500
+              }
               onClick={() => send("pack")}
             >
-              1장 뽑기 · 250만원
+              1장 뽑기 · {rules.price}만원
             </button>
             <button
-              disabled={s.funds < 2500 || Object.keys(c.cards).length >= 500}
+              disabled={
+                s.funds < rules.price * 10 || Object.keys(c.cards).length >= 500
+              }
               onClick={() =>
-                confirm("2,500만원으로 10장을 뽑을까요?") && send("pack10")
+                confirm(`${rules.price * 10}만원으로 10장을 뽑을까요?`) &&
+                send("pack10")
               }
             >
-              10장 · 2,500만원
+              10장 · {rules.price * 10}만원
             </button>
             <p>최근 뽑기 · {c.latest?.join(" / ") || "기록 없음"}</p>
             <p>

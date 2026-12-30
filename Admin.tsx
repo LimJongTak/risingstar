@@ -3,6 +3,7 @@ import { ops, logout, google } from "./client";
 import { teams } from "./functions/game";
 import "./admin.css";
 const help =
+  "balance 가격 MVP% 올스타% 강화7개확률 사유 / gift 금액(만원) 시간 제목 (이전 전체 우편 교체) / " +
   "roster · player P12345 구단번호 슬롯 이름 OVR KBO주소 사유 · removeplayer P12345 사유 (구단 0~9, 타자 0~8, 선발 9~13, 불펜 14~16, 신규 게임만 반영) / " +
   "status · 저장 수 / show UID · 구단 조회 / adjust UID 금액 사유 · 자금 조정(만원) / logs · 최근 30건 / clear · find 닉네임 · parts|guards UID 수량 사유 · block|unblock|backup|restore UID 사유 · notice|maintenance on|off 사유 · config";
 export function Admin() {
@@ -55,6 +56,26 @@ export function Admin() {
               (await ops({ cmd, uid, rev: snapshot.revision, ...data })).data,
             ),
           );
+        return;
+      }
+      if (["balance", "gift"].includes(cmd)) {
+        const current = (await ops({ cmd: "config" })).data as any;
+        const args = [uid, n, ...rest];
+        const params =
+          cmd === "balance"
+            ? {
+                rev: current.rules?.version ?? 0,
+                values: args.slice(0, 10).map(Number),
+                reason: args.slice(10).join(" "),
+              }
+            : {
+                rev: current.mail?.version ?? 0,
+                delta: Number(uid),
+                hours: Number(n),
+                reason: rest.join(" "),
+              };
+        if (confirm(`전체 계정에 적용 · 기존 설정 교체\n${line}`))
+          out(JSON.stringify((await ops({ cmd, ...params })).data));
         return;
       }
       if (cmd === "logout") {

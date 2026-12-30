@@ -1,3 +1,4 @@
+import { defaults } from "./live";
 import type { Save } from "./game";
 export const signings: Record<number, Record<number, string>> = {
   0: { 0: "김태군", 7: "홍창기" },
@@ -72,6 +73,7 @@ export function action(
   clubs: Save[],
   names: string[],
   rng: () => number,
+  rules = defaults,
 ) {
   const c = (s.club ??= career()),
     round = s.league?.round ?? 0;
@@ -171,13 +173,13 @@ export function action(
   }
   if (type === "pack" || type === "pack10") {
     const count = type === "pack" ? 1 : 10;
-    pay(count * 250);
+    pay(count * rules.price);
     c.latest = [];
     for (let draw = 0; draw < count; draw++) {
       const roll = rng(),
         team = Math.floor(rng() * 10),
         id = Math.floor(rng() * 17),
-        key = `${c.year} ${roll < 0.05 ? "MVP" : roll < 0.25 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
+        key = `${c.year} ${roll < rules.mvp / 100 ? "MVP" : roll < (rules.mvp + rules.star) / 100 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
       check(c.cards[key] > 0 || Object.keys(c.cards).length < 500);
       c.cards[key] = (c.cards[key] ?? 0) + 1;
       c.latest.push(key);
@@ -201,7 +203,7 @@ export function action(
     pay(prices[n]);
     c.parts -= materials[n];
     if (guard) c.guards--;
-    const ok = rng() * 100 < odds[n];
+    const ok = rng() * 100 < rules.rates[n];
     gear[j] = ok ? n + 1 : guard ? n : 0;
     const log = (c.forgeLog ??= []);
     log.unshift(

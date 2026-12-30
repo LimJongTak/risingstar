@@ -1,3 +1,4 @@
+import { defaults } from "./live";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
@@ -5,6 +6,7 @@ import { career } from "./career";
 import { apply, Save } from "./game";
 import { seedRoster } from "./game";
 import { updateRoster, type RecordRow } from "./master";
+import { award, tune } from "./live";
 initializeApp();
 export const manageClub = onCall(
   { region: "asia-northeast3", maxInstances: 3 },
@@ -25,7 +27,28 @@ export const manageClub = onCall(
         throw new HttpsError("permission-denied", "게임 이용 제한 중입니다.");
       const old = (await tx.get(ref)).data() as Save | undefined;
       try {
-        const next = apply(old, req.data);
+        const rules = conf?.rules ?? defaults;
+        if (
+          ["pack", "pack10", "forge", "guard"].includes(req.data?.type) &&
+          req.data.version !== rules.version
+        )
+          throw Error("운영 설정이 변경됐습니다. 새로고침 후 다시 확인하세요.");
+        let next: Save;
+        if (["daily", "mail"].includes(req.data?.type)) {
+          if (!old || req.data.rev !== old.rev) throw Error("저장 상태 확인");
+          const { amount, key } = award(req.data.type, Date.now(), conf?.mail);
+          if (req.data.type === "mail" && key !== "mail-" + req.data.mailId)
+            throw Error("이벤트 변경 · 새로고침 필요");
+          const receipt = ref.collection("receipts").doc(key);
+          if ((await tx.get(receipt)).exists) throw Error("이미 수령했습니다.");
+          next = {
+            ...old,
+            rev: old.rev + 1,
+            funds: old.funds + amount,
+            last: `보상 수령 · ${amount}만원`,
+          };
+          tx.create(receipt, { amount, at: FieldValue.serverTimestamp() });
+        } else next = apply(old, req.data, Math.random, rules);
         if (!old) {
           const rows: RecordRow[] =
             (await tx.get(db.doc("catalog/active"))).get("rows") ?? [];
@@ -100,6 +123,60 @@ export const operations = onCall(
         return { revision: revision + 1, count: updated.length };
       });
     }
+    if (["balance", "gift"].includes(cmd))
+      return db.runTransaction(async (tx) => {
+        const active = (await tx.get(config)).data() ?? {};
+        const log = logs.doc();
+        if (
+          typeof reason !== "string" ||
+          reason.trim().length < 4 ||
+          reason.length > 120
+        )
+          throw new HttpsError("invalid-argument", "사유 4~120자");
+        const key = cmd === "balance" ? "rules" : "mail";
+        const before = active[key] ?? null;
+        if ((before?.version ?? 0) !== rev)
+          throw new HttpsError("aborted", "설정 변경됨");
+        let after;
+        if (cmd === "balance") {
+          try {
+            after = tune(req.data.values, rev);
+          } catch (e) {
+            throw new HttpsError("invalid-argument", String(e));
+          }
+        } else {
+          const hours = req.data.hours;
+          if (
+            !Number.isInteger(hours) ||
+            hours < 1 ||
+            hours > 168 ||
+            !Number.isInteger(delta) ||
+            delta < 1 ||
+            delta > 10000
+          )
+            throw new HttpsError(
+              "invalid-argument",
+              "보상 1~10000만원 · 1~168시간",
+            );
+          after = {
+            version: rev + 1,
+            id: log.id,
+            amount: delta,
+            until: Date.now() + hours * 3600000,
+            title: reason,
+          };
+        }
+        tx.set(config, { [key]: after }, { merge: true });
+        tx.create(log, {
+          actor,
+          cmd,
+          before,
+          after,
+          reason,
+          time: FieldValue.serverTimestamp(),
+        });
+        return after;
+      });
     if (cmd === "find") {
       if (typeof uid !== "string" || !uid || uid.length > 12)
         throw new HttpsError("invalid-argument", "닉네임 입력");
@@ -279,6 +356,11 @@ export const bulletin = onCall(
   async (req) => {
     if (!req.auth) throw new HttpsError("unauthenticated", "로그인 필요");
     const d = (await getFirestore().doc("operations/live").get()).data();
-    return { notice: d?.notice || "", maintenance: d?.maintenance === true };
+    return {
+      rules: d?.rules ?? defaults,
+      mail: d?.mail ?? null,
+      notice: d?.notice || "",
+      maintenance: d?.maintenance === true,
+    };
   },
 );

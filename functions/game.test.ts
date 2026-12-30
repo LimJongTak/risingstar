@@ -198,3 +198,22 @@ test("catalog ID uniqueness, transfer, snapshot and opponent", () => {
   assert.equal(allTeams({ ...s, master: rows })[1].players[4].name, p.name);
   assert.equal(seedRoster(structuredClone(s), next).players[4].playerId, p.id);
 });
+
+import { tune, award } from "./live";
+test("balance prices and probabilities applied by game", () => {
+  const values = [120, 100, 0, 100, 90, 80, 70, 60, 50, 40];
+  const a = apply(s, { type: "pack", rev: 0 }, () => 0.7, tune(values, 1));
+  assert.equal(a.funds, 1380);
+  assert.match(a.last, /MVP/);
+  assert.throws(() => tune([120, 100, 1, ...values.slice(3)], 1));
+});
+test("KST reset and expired mail", () => {
+  const midnight = Date.parse("2026-12-30T15:00Z");
+  assert.notEqual(
+    award("daily", midnight - 1).key,
+    award("daily", midnight).key,
+  );
+  assert.throws(() =>
+    award("mail", midnight, { amount: 1, id: "e", until: midnight }),
+  );
+});

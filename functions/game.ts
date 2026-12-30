@@ -1,3 +1,4 @@
+import { defaults } from "./live";
 import { career, action, signings, type Career } from "./career";
 import { advance, newLeague, type League } from "./league";
 import { train, labels, type Athlete } from "./skills";
@@ -84,6 +85,7 @@ export function apply(
   old: Save | undefined,
   d: any,
   random = Math.random,
+  rules = defaults,
 ): Save {
   if (!old && d?.type === "start") return start(d.team, d.name);
   if (!old || old.rev !== d?.rev)
@@ -164,6 +166,6 @@ export function apply(
     s.day++;
     s.actions = 3;
     s.funds += prize;
-  } else action(s, d.type, d.id, d.focus, rosters(s), teams, random);
+  } else action(s, d.type, d.id, d.focus, rosters(s), teams, random, rules);
   return s;
 }

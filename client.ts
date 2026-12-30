@@ -84,5 +84,10 @@ export const ops = httpsCallable(functions, "operations");
 
 export const bulletin = httpsCallable<
   void,
-  { notice: string; maintenance: boolean }
+  {
+    notice: string;
+    maintenance: boolean;
+    rules: typeof import("./functions/live").defaults;
+    mail: { id: string; amount: number; title: string; until: number } | null;
+  }
 >(functions, "bulletin");

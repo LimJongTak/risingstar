@@ -1,3 +1,4 @@
+import { defaults } from "./functions/live";
 import { CareerPanel } from "./Career";
 import { ratings, cost, potential, labels } from "./functions/skills";
 import { useState, useEffect } from "react";
@@ -47,6 +48,13 @@ function App() {
       stop();
     };
   }, [mode]);
+  const [rules, configure] = useState(defaults),
+    [mail, inbox] = useState<{
+      id: string;
+      amount: number;
+      title: string;
+      until: number;
+    } | null>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!login || mode !== "cloud") return;
@@ -55,6 +63,10 @@ function App() {
       import("./client")
         .then((c) => c.bulletin())
         .then(({ data }) => {
+          if (ok) {
+            configure(data.rules ?? defaults);
+            inbox(data.mail);
+          }
           if (ok)
             setNotice((data.maintenance ? "[점검 중] " : "") + data.notice);
         })
@@ -65,11 +77,22 @@ function App() {
       ok = false;
       window.removeEventListener("focus", refresh);
       setNotice("");
+      configure(defaults);
+      inbox(null);
     };
   }, [login, mode]);
   function command(type: string, id?: number, focus?: number) {
     run(async () => {
-      const data = { type, team, name, id, focus, rev: s?.rev };
+      const data = {
+        version: rules.version,
+        mailId: mail?.id,
+        type,
+        team,
+        name,
+        id,
+        focus,
+        rev: s?.rev,
+      };
       if (mode === "cloud")
         return (await import("./client")).send(
           JSON.parse(JSON.stringify(data)),
@@ -224,7 +247,20 @@ function App() {
             </button>
             <p role="status">{s.last}</p>
           </section>
-          <CareerPanel s={s} busy={busy} go={command} />
+          {mode === "cloud" && (
+            <section>
+              <b>보상함</b>
+              <button disabled={busy} onClick={() => command("daily")}>
+                오늘의 출석 · 100만원
+              </button>
+              {mail && mail.until > Date.now() && (
+                <button disabled={busy} onClick={() => command("mail")}>
+                  {mail.title} · {mail.amount}만원 수령
+                </button>
+              )}
+            </section>
+          )}
+          <CareerPanel rules={rules} s={s} busy={busy} go={command} />
           <LeaguePanel s={s} busy={busy} command={command} />
           <h2>선수단 · 훈련 {s.actions}/3</h2>
           <p>
