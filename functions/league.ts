@@ -312,3 +312,70 @@ export function advance(
   }
   l.round++;
 }
+
+type ClubStats = ReturnType<typeof newLeague>["clubs"][number];
+export const batTitles =
+  "타율 안타 홈런 타점 볼넷 삼진 타수 출루율 장타율 OPS 득점 도루 도루실패 도루성공률 2루타 3루타 사구 희생플라이 병살타 총루타".split(
+    " ",
+  );
+export const pitchTitles =
+  "ERA 탈삼진 WHIP 이닝 피안타 볼넷 자책 승 패 세이브 QS 홀드 블론세이브 완투 완봉 피홈런 등판 선발 K/9 K/BB".split(
+    " ",
+  );
+export function appearances(b: ClubStats["bat"][number]) {
+  return b.ab + b.bb + (b.hbp ?? 0) + (b.sf ?? 0);
+}
+export function onBase(b: ClubStats["bat"][number]) {
+  return (b.h + b.bb + (b.hbp ?? 0)) / (appearances(b) || NaN);
+}
+export function batValues(b: ClubStats["bat"][number]) {
+  const ob = onBase(b),
+    sl = b.bases / (b.ab || NaN);
+  return [
+    b.h / (b.ab || NaN),
+    b.h,
+    b.hr,
+    b.rbi,
+    b.bb,
+    b.k,
+    b.ab,
+    ob,
+    sl,
+    ob + sl,
+    b.r,
+    b.sb,
+    b.cs,
+    (100 * b.sb) / (b.sb + b.cs || NaN),
+    b.doubles,
+    b.triples,
+    b.hbp,
+    b.sf,
+    b.gdp,
+    b.bases,
+  ].map((v) => v ?? NaN);
+}
+export function pitchValues(p: ClubStats["pitch"][number]) {
+  const outs = p.outs || NaN;
+  return [
+    (27 * p.er) / outs,
+    p.k,
+    (3 * (p.h + p.bb)) / outs,
+    p.outs,
+    p.h,
+    p.bb,
+    p.er,
+    p.w,
+    p.loss,
+    p.save,
+    p.qs,
+    p.hld,
+    p.bs,
+    p.cg,
+    p.sho,
+    p.hr,
+    p.g,
+    p.gs,
+    (27 * p.k) / outs,
+    p.k / (p.bb || NaN),
+  ].map((v) => v ?? NaN);
+}

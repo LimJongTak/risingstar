@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { lineup, rosters, teams, type Save } from "./functions/game";
-import { schedule, newLeague } from "./functions/league";
+import {
+  schedule,
+  newLeague,
+  batValues,
+  pitchValues,
+  batTitles,
+  pitchTitles,
+  appearances,
+} from "./functions/league";
 import "./league.css";
 export function LeaguePanel({
   s,
@@ -20,49 +28,25 @@ export function LeaguePanel({
   const [a, x, y, h] = l.last.split(":").map(Number),
     pair = schedule(r).find((p) => p.includes(s.team))!;
   const orders = lineup(s);
-  const titles = [
-    "승률 승 패 무 득점 실점",
-    "타율 안타 홈런 타점 볼넷 삼진 타수 출루율 장타율 OPS",
-    "ERA 탈삼진 WHIP 이닝 피안타 볼넷 자책 승 패 세이브 QS",
-  ][tab].split(" ");
+  const titles = ["승률 승 패 무 득점 실점".split(" "), batTitles, pitchTitles][
+    tab
+  ];
   const rows: { id: number; name: string; v: number[] }[] = [];
   l.clubs.forEach((c, id) => {
     const add = (name: string, ...v: number[]) => rows.push({ name, id, v });
     if (!tab) add(teams[id], c.w / (c.w + c.l), c.w, c.l, c.d, c.rf, c.ra);
     if (tab === 1)
       c.bat.forEach((b, i) => {
-        if ((col > 0 && col < 7) || b.ab + b.bb >= Math.floor(3.1 * r))
-          add(
-            clubs[id].players[i].name,
-            b.h / b.ab,
-            b.h,
-            b.hr,
-            b.rbi,
-            b.bb,
-            b.k,
-            b.ab,
-            (b.h + b.bb) / (b.ab + b.bb),
-            b.bases / b.ab,
-            (b.h + b.bb) / (b.ab + b.bb) + b.bases / b.ab,
-          );
+        if (
+          ![0, 7, 8, 9].includes(col) ||
+          appearances(b) >= Math.floor(3.1 * r)
+        )
+          add(clubs[id].players[i].name, ...batValues(b));
       });
     if (tab === 2)
       c.pitch.forEach((p, i) => {
-        if ((col !== 0 && col !== 2) || p.outs >= 3 * r)
-          add(
-            clubs[id].players[9 + i].name,
-            (27 * p.er) / p.outs,
-            p.k,
-            (3 * (p.h + p.bb)) / p.outs,
-            p.outs,
-            p.h,
-            p.bb,
-            p.er,
-            p.w ?? NaN,
-            p.loss ?? NaN,
-            p.save ?? NaN,
-            p.qs ?? NaN,
-          );
+        if (![0, 2, 18, 19].includes(col) || p.outs >= 3 * r)
+          add(clubs[id].players[9 + i].name, ...pitchValues(p));
       });
   });
   const asc = tab === 2 && (col === 0 || col === 2);
@@ -74,8 +58,9 @@ export function LeaguePanel({
   function fmt(n: number, i: number) {
     if (!Number.isFinite(n)) return "–";
     if (tab === 2 && i === 3) return `${Math.floor(n / 3)}.${n % 3}`;
-    if (tab === 2 && (i === 0 || i === 2)) return n.toFixed(2);
-    return i === 0 || (tab === 1 && i >= 7) ? n.toFixed(3) : n;
+    if (tab === 2 && [0, 2, 18, 19].includes(i)) return n.toFixed(2);
+    if (tab === 1 && i === 13) return n.toFixed(1) + "%";
+    return i === 0 || (tab === 1 && [7, 8, 9].includes(i)) ? n.toFixed(3) : n;
   }
   let rank = 0;
   return (
@@ -165,7 +150,7 @@ export function LeaguePanel({
           ? "승률은 무승부 제외"
           : tab === 1
             ? `타율·출루율·장타율·OPS 기준 ${Math.floor(3.1 * r)}타석 이상`
-            : `ERA·WHIP 기준 ${r}이닝 이상`}{" "}
+            : `ERA·WHIP·K/9·K/BB 기준 ${r}이닝 이상`}{" "}
         · 항목을 눌러 정렬
       </p>
       {!r ? (
@@ -192,8 +177,11 @@ export function LeaguePanel({
                 if (!i || !Object.is(rows[i - 1].v[col], v[col])) rank = i + 1;
                 if (mine && id !== s.team) return null;
                 return (
-                  <tr key={id + name} className={id === s.team ? "myClub" : ""}>
-                    <td>{rank}</td>
+                  <tr
+                    key={`${id}-${name}-${i}`}
+                    className={id === s.team ? "myClub" : ""}
+                  >
+                    <td>{Number.isFinite(v[col]) ? rank : "–"}</td>
                     <td>
                       {name}{" "}
                       {tab !== 0 && <small>{teams[id].split(" ")[0]}</small>}

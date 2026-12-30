@@ -450,3 +450,43 @@ test("one-run lead produces two holds, one save and rest for unused starters", (
   assert.equal(c.pitch[5].hld + c.pitch[6].hld, 2);
   assert.equal(result.players[10].energy, 72);
 });
+
+import {
+  newLeague,
+  batTitles,
+  pitchTitles,
+  batValues,
+  pitchValues,
+  appearances,
+} from "./league";
+test("40 ranking columns, HBP/SF denominators and undefined ratios", () => {
+  const c = newLeague().clubs[0],
+    b = c.bat[0],
+    p = c.pitch[0];
+  Object.assign(b, {
+    ab: 8,
+    h: 3,
+    bases: 6,
+    bb: 1,
+    hbp: 1,
+    sf: 2,
+    sb: 3,
+    cs: 1,
+  });
+  Object.assign(p, { outs: 27, k: 9, bb: 3 });
+  assert.deepEqual(
+    [
+      batTitles.length,
+      pitchTitles.length,
+      batValues(b).length,
+      pitchValues(p).length,
+    ],
+    [20, 20, 20, 20],
+  );
+  assert.equal(appearances(b), 12);
+  assert.equal(batValues(b)[7], 5 / 12);
+  assert.equal(batValues(b)[13], 75);
+  assert.deepEqual(pitchValues(p).slice(-2), [9, 3]);
+  assert.ok(Number.isNaN(pitchValues(c.pitch[1])[19]));
+  assert.ok(Number.isNaN(batValues(c.bat[1])[13]));
+});

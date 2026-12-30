@@ -1,4 +1,5 @@
 import type { Archive } from "./front";
+import { appearances, onBase } from "./league";
 export function awards(a: Archive) {
   const bats = a.teams.flatMap((c, team) =>
     c.bat.map((b, i) => ({ ...b, team, name: c.players[i].name })),
@@ -27,7 +28,7 @@ export function awards(a: Archive) {
         .map((p) => ({ team: p.team, name: p.name })),
     };
   }
-  const qualified = bats.filter((p) => p.ab + p.bb >= 446 && p.ab > 0),
+  const qualified = bats.filter((p) => appearances(p) >= 446 && p.ab > 0),
     starters = arms.filter((p) => p.outs >= 432);
   return [
     top("타격왕", qualified, (p) => p.h / p.ab, 3),
@@ -46,7 +47,7 @@ export function awards(a: Archive) {
       bats.filter((p) => p.h > 0),
       (p) => p.h,
     ),
-    top("출루율", qualified, (p) => (p.h + p.bb) / (p.ab + p.bb), 3),
+    top("출루율", qualified, onBase, 3),
     top("장타율", qualified, (p) => p.bases / p.ab, 3),
     top("평균자책점", starters, (p) => (27 * p.er) / p.outs, 2, true),
     top(
