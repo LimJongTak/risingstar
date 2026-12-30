@@ -1,3 +1,4 @@
+import { Pulls } from "./Stadium";
 import { feeQuote } from "./functions/career";
 import { Draft } from "./Draft";
 import { Contracts, Ceremony } from "./Winter";
@@ -212,8 +213,8 @@ export function CareerPanel({
         {tab === 3 && (
           <>
             <p>
-              수집 전용 · 시즌 {100 - rules.star - rules.mvp}% / 올스타{" "}
-              {rules.star}% / MVP {rules.mvp}%
+              전략실에서 장착 가능 · 시즌 {100 - rules.star - rules.mvp}% /
+              올스타 {rules.star}% / MVP {rules.mvp}%
             </p>
             <button
               disabled={
@@ -234,7 +235,11 @@ export function CareerPanel({
             >
               10장 · {rules.price * 10}만원
             </button>
-            <p>최근 뽑기 · {c.latest?.join(" / ") || "기록 없음"}</p>
+            {c.latest?.length ? (
+              <Pulls key={c.latest.join()} cards={c.latest} />
+            ) : (
+              <p>최근 뽑기 기록 없음</p>
+            )}
             <p>
               수집 강화는 여분 1장, 상위 등급 합성은 여분 3장을 사용합니다. 보관
               한도 500종.

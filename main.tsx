@@ -10,6 +10,8 @@ import { createRoot } from "react-dom/client";
 import { apply, teams, type Save } from "./functions/game";
 import "./style.css";
 import { LeaguePanel } from "./LeaguePanel";
+import { Crest, Diamond, Dock, Stadium, colors } from "./Stadium";
+import "./stadium.css";
 const key = "rs.club.v1";
 function App() {
   const [mode, M] = useState("home"),
@@ -112,12 +114,15 @@ function App() {
     });
   }
   return (
-    <main>
+    <main
+      className="rs5"
+      style={{ "--club": colors[s?.team ?? team] } as React.CSSProperties}
+    >
       <header>
         <strong>
           RISING <i>STAR</i>
         </strong>
-        <small>04 / PREVIEW</small>
+        <small>05 / CLUB</small>
         {mode !== "home" && (
           <button
             disabled={busy}
@@ -139,6 +144,7 @@ function App() {
       {err && <p role="alert">{err}</p>}
       {mode === "home" ? (
         <section className="hero">
+          <Diamond />
           <b>BASEBALL / CLUB MANAGER</b>
           <h1>
             내가 키운 선수로
@@ -221,6 +227,7 @@ function App() {
           <div className="clubs">
             {teams.map((t, i) => (
               <button key={t} aria-pressed={team === i} onClick={() => T(i)}>
+                <Crest id={i} />
                 {t}
               </button>
             ))}
@@ -236,7 +243,9 @@ function App() {
         </section>
       ) : (
         <>
-          <section className="hero">
+          <Dock />
+          <section id="club" className="hero">
+            <Diamond />
             <b>
               DAY {s.day} / {s.name} 구단주 ·{" "}
               {mode === "local" ? "로컬" : "계정"}
@@ -253,7 +262,9 @@ function App() {
             >
               연습 경기 →
             </button>
-            <p role="status">{s.last}</p>
+            <p className="resultBar" key={s.rev} role="status">
+              {s.last}
+            </p>
           </section>
           {mode === "cloud" && (
             <section>
@@ -268,15 +279,19 @@ function App() {
               )}
             </section>
           )}
+          <Stadium s={s} busy={busy} go={() => command("season", 1)} />
+          <div id="front" />
           <CareerPanel rules={rules} s={s} busy={busy} go={command} />
+          <div id="strategy" />
           <FrontOffice
             s={s}
             busy={busy}
             go={command}
             local={mode === "local"}
           />{" "}
+          <div id="league" />
           <LeaguePanel s={s} busy={busy} command={command} />
-          <h2>선수단 · 훈련 {s.actions}/3</h2>
+          <h2 id="training">선수단 · 훈련 {s.actions}/3</h2>
           <p>
             1회 50만원 · 숙련도가 차면 종합 능력치가 1 상승합니다. 경기 후 훈련
             기회가 회복됩니다.

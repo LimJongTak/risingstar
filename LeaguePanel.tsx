@@ -22,8 +22,8 @@ export function LeaguePanel({
   const orders = lineup(s);
   const titles = [
     "승률 승 패 무 득점 실점",
-    "타율 안타 홈런 타점 볼넷 삼진 타수",
-    "ERA 탈삼진 WHIP 이닝 피안타 볼넷 자책",
+    "타율 안타 홈런 타점 볼넷 삼진 타수 출루율 장타율 OPS",
+    "ERA 탈삼진 WHIP 이닝 피안타 볼넷 자책 승 패 세이브 QS",
   ][tab].split(" ");
   const rows: { id: number; name: string; v: number[] }[] = [];
   l.clubs.forEach((c, id) => {
@@ -31,7 +31,7 @@ export function LeaguePanel({
     if (!tab) add(teams[id], c.w / (c.w + c.l), c.w, c.l, c.d, c.rf, c.ra);
     if (tab === 1)
       c.bat.forEach((b, i) => {
-        if (col || b.ab + b.bb >= Math.floor(3.1 * r))
+        if ((col > 0 && col < 7) || b.ab + b.bb >= Math.floor(3.1 * r))
           add(
             clubs[id].players[i].name,
             b.h / b.ab,
@@ -41,6 +41,9 @@ export function LeaguePanel({
             b.bb,
             b.k,
             b.ab,
+            (b.h + b.bb) / (b.ab + b.bb),
+            b.bases / b.ab,
+            (b.h + b.bb) / (b.ab + b.bb) + b.bases / b.ab,
           );
       });
     if (tab === 2)
@@ -55,6 +58,10 @@ export function LeaguePanel({
             p.h,
             p.bb,
             p.er,
+            p.w ?? NaN,
+            p.loss ?? NaN,
+            p.save ?? NaN,
+            p.qs ?? NaN,
           );
       });
   });
@@ -68,7 +75,7 @@ export function LeaguePanel({
     if (!Number.isFinite(n)) return "–";
     if (tab === 2 && i === 3) return `${Math.floor(n / 3)}.${n % 3}`;
     if (tab === 2 && (i === 0 || i === 2)) return n.toFixed(2);
-    return i === 0 ? n.toFixed(3) : n;
+    return i === 0 || (tab === 1 && i >= 7) ? n.toFixed(3) : n;
   }
   let rank = 0;
   return (
@@ -157,7 +164,7 @@ export function LeaguePanel({
         {tab === 0
           ? "승률은 무승부 제외"
           : tab === 1
-            ? `타율 기준 ${Math.floor(3.1 * r)}타석 이상`
+            ? `타율·출루율·장타율·OPS 기준 ${Math.floor(3.1 * r)}타석 이상`
             : `ERA·WHIP 기준 ${r}이닝 이상`}{" "}
         · 항목을 눌러 정렬
       </p>
