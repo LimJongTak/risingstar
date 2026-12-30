@@ -39,7 +39,7 @@ export const manageClub = onCall(
 
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue } from "firebase-admin/firestore";
-import { adjustment } from "./policy";
+import { adjustment, itemBalance } from "./policy";
 export const operations = onCall(
   { region: "asia-northeast3", maxInstances: 2 },
   async (req) => {
@@ -166,18 +166,16 @@ export const operations = onCall(
           const club = s.club ?? career(),
             key = cmd === "parts" ? "parts" : "guards";
           before = club[key];
-          if (
-            !Number.isSafeInteger(delta) ||
-            !delta ||
-            Math.abs(delta) > 500 ||
-            before + delta < 0
-          )
+          try {
+            const balance = itemBalance(club[key], delta);
+            club[key] = balance;
+            after = balance;
+          } catch {
             throw new HttpsError(
               "invalid-argument",
               "수량 ±1~500 및 잔량 확인",
             );
-          after = before + delta;
-          club[key] = after;
+          }
           tx.update(ref, {
             club,
             rev: s.rev + 1,

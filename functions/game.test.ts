@@ -133,3 +133,12 @@ test("same overall different hitting profiles", () => {
     b = thresholds([60, 80, 70, 70], p);
   assert.ok(a.hit > b.hit && a.hr < b.hr);
 });
+
+import { itemBalance } from "./policy";
+test("operator quantities: exact limits, no overdraft or coercion", () => {
+  assert.equal(itemBalance(0, 500), 500);
+  assert.equal(itemBalance(500, -500), 0);
+  for (const d of [0, 501, -501, -2, 0.5, true, "1", NaN, Infinity, null])
+    assert.throws(() => itemBalance(1, d));
+  assert.throws(() => itemBalance(Number.MAX_SAFE_INTEGER, 1));
+});
