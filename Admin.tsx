@@ -3,7 +3,7 @@ import { ops, logout, google } from "./client";
 import { teams } from "./functions/game";
 import "./admin.css";
 const help =
-  "status · 저장 수 / show UID · 구단 조회 / adjust UID 금액 사유 · 자금 조정(만원) / logs · 최근 30건 / clear";
+  "status · 저장 수 / show UID · 구단 조회 / adjust UID 금액 사유 · 자금 조정(만원) / logs · 최근 30건 / clear · find 닉네임 · parts|guards UID 수량 사유 · block|unblock|backup|restore UID 사유 · notice|maintenance on|off 사유 · config";
 export function Admin() {
   const [lines, set] = useState([help]),
     [text, input] = useState(""),
@@ -32,6 +32,52 @@ export function Admin() {
         history.current = [];
         pos.current = 0;
         set([help]);
+        return;
+      }
+      if (
+        [
+          "find",
+          "config",
+          "parts",
+          "guards",
+          "block",
+          "unblock",
+          "backup",
+          "restore",
+          "notice",
+          "maintenance",
+        ].includes(cmd)
+      ) {
+        const query = ["find", "config"].includes(cmd),
+          global = ["notice", "maintenance"].includes(cmd),
+          item = ["parts", "guards"].includes(cmd);
+        const why = item ? reason : [n, ...rest].join(" ");
+        const info =
+          query || global
+            ? null
+            : ((await ops({ cmd: "show", uid })).data as any);
+        if (
+          !query &&
+          !confirm(
+            `${line}\n${info?.name ?? "전체 서버"} · 백업은 기존 슬롯을 대체하며 복원은 현재 저장과 교환합니다. 실행하시겠습니까?`,
+          )
+        )
+          return;
+        out(
+          JSON.stringify(
+            (
+              await ops({
+                cmd,
+                uid: uid ?? "",
+                reason: why,
+                delta: item ? delta : 0,
+                rev: info?.rev ?? 0,
+              })
+            ).data,
+            null,
+            2,
+          ),
+        );
         return;
       }
       if (cmd === "login") await google();
@@ -90,6 +136,22 @@ export function Admin() {
         <a href="/">게임으로</a>
       </header>
       <aside>
+        {[
+          "find",
+          "parts",
+          "guards",
+          "block",
+          "unblock",
+          "backup",
+          "restore",
+          "notice",
+          "maintenance",
+          "config",
+        ].map((k) => (
+          <button key={k} onClick={() => input(k + " ")}>
+            {k}
+          </button>
+        ))}
         {Object.entries({
           login: "Google 인증",
           status: "현황",

@@ -81,3 +81,8 @@ export function watch(
 }
 
 export const ops = httpsCallable(functions, "operations");
+
+export const bulletin = httpsCallable<
+  void,
+  { notice: string; maintenance: boolean }
+>(functions, "bulletin");

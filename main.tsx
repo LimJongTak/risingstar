@@ -47,6 +47,26 @@ function App() {
       stop();
     };
   }, [mode]);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!login || mode !== "cloud") return;
+    let ok = true;
+    const refresh = () =>
+      import("./client")
+        .then((c) => c.bulletin())
+        .then(({ data }) => {
+          if (ok)
+            setNotice((data.maintenance ? "[점검 중] " : "") + data.notice);
+        })
+        .catch(() => {});
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      ok = false;
+      window.removeEventListener("focus", refresh);
+      setNotice("");
+    };
+  }, [login, mode]);
   function command(type: string, id?: number, focus?: number) {
     run(async () => {
       const data = { type, team, name, id, focus, rev: s?.rev };
@@ -84,6 +104,7 @@ function App() {
           </button>
         )}
       </header>
+      {notice && <section role="status">{notice}</section>}
       {err && <p role="alert">{err}</p>}
       {mode === "home" ? (
         <section className="hero">
