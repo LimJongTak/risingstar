@@ -74,6 +74,7 @@ export function advance(
   user: number,
   rng: () => number,
   boosts: number[] = [],
+  matchup?: [number, number],
 ) {
   if (l.round >= 144) throw Error("시즌 종료");
   const profiles = clubs.map((c, j) =>
@@ -94,12 +95,14 @@ export function advance(
       ),
     ),
   );
-  for (const [away, home] of schedule(l.round)) {
+  for (const [away, home] of matchup ? [matchup] : schedule(l.round)) {
     const lines = [0, 1].map(() => ({ runs: [] as number[], hits: 0, bb: 0 })),
       events: string[] = [];
-    const starters = [away, home].map(
-        (id) => clubs[id].rotation?.[l.round % 5] ?? l.round % 5,
-      ),
+    const starters = [away, home].map((id) => {
+        const c = l.clubs[id],
+          slot = (matchup ? c.w + c.l + c.d : l.round) % 5;
+        return clubs[id].rotation?.[slot] ?? slot;
+      }),
       active = starters.slice(),
       allowed = [0, 0];
     let winner = 0,
@@ -279,7 +282,7 @@ export function advance(
           if (side === 1 && inning === 9 && runs[1] > runs[0]) break;
         }
       }
-    if (ids.includes(user))
+    if (matchup || ids.includes(user))
       l.box = { teams: ids, lines, events: events.slice(-20) };
     ids.forEach((id, i) => {
       const staff = l.clubs[id].pitch,
@@ -308,7 +311,8 @@ export function advance(
       c.ra += b;
       c[a > b ? "w" : a < b ? "l" : "d"]++;
     });
-    if (ids.includes(user)) l.last = `${away}:${runs[0]}:${runs[1]}:${home}`;
+    if (matchup || ids.includes(user))
+      l.last = `${away}:${runs[0]}:${runs[1]}:${home}`;
   }
   l.round++;
 }

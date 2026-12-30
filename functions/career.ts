@@ -35,6 +35,25 @@ export const market = [
   "박치국",
 ];
 export const slots = [5, 2, 14, 15, 0, 7, 14];
+import { advance, newLeague, type League } from "./league";
+export const stages = ["한국시리즈", "PO", "준PO", "WC"];
+type October = {
+  seeds: number[];
+  stage: number;
+  challenger: number;
+  high: number;
+  low: number;
+  stats: League;
+  games: { stage: number; box: NonNullable<League["box"]>; winner: number }[];
+  baseline: Record<number, number[]>;
+  mvp: string;
+};
+function merit(c: League["clubs"][number]) {
+  return [
+    ...c.bat.map((b) => b.bases + b.rbi + b.r + b.bb + b.sb),
+    ...c.pitch.map((p) => p.outs + p.k - 3 * p.er + 3 * p.save + 2 * p.hld),
+  ];
+}
 import { bonuses, quote } from "./front";
 export function career() {
   return {
@@ -67,6 +86,7 @@ export function career() {
     signed: [] as number[],
     log: [] as string[],
     champ: -1,
+    october: null as October | null,
   };
 }
 export type Career = ReturnType<typeof career>;
@@ -166,6 +186,8 @@ export function action(
     c.year++;
     c.bids = {};
     c.champ = -1;
+    c.october = null;
+    c.log = [];
     delete s.league;
     s.actions = 3;
     s.last = "새 시즌 · 개막 전 이적 가능";
@@ -181,37 +203,60 @@ export function action(
       }))
       .sort((a, b) => b.p - a.p || b.diff - a.diff);
     const extra = bonuses(s, names);
-    const power = clubs.map(
-      (t) =>
-        t.players.reduce(
-          (a, p, i) =>
-            a +
-            p.ovr +
-            (t === s ? extra[i] : 0) +
-            (p.gear ?? []).reduce((u, v) => u + v, 0) / 4 -
-            (p.hurt ? 10 : 0),
-          0,
-        ) / 17,
-    );
-    let w = rank[4].id;
-    c.log = [];
-    for (let r = 3; r >= 0; r--) {
-      const h = rank[r].id,
-        n = [4, 3, 3, 2][r];
-      let a = r === 3 ? 1 : 0,
-        b = 0;
-      while (a < n && b < n) {
-        if (rng() < 1 / (1 + Math.exp((power[w] - power[h]) / 8))) a++;
-        else b++;
-      }
-      c.log.push(
-        `${["한국시리즈", "PO", "준PO", "WC"][r]} · ${names[h]} ${a}:${b} ${names[w]}`,
-      );
-      if (a > b) w = h;
+    if (!c.october) {
+      c.log = [];
+      c.october = {
+        seeds: rank.slice(0, 5).map((x) => x.id),
+        stage: 3,
+        challenger: rank[4].id,
+        high: 1,
+        low: 0,
+        stats: newLeague(),
+        games: [],
+        baseline: {},
+        mvp: "",
+      };
     }
-    c.champ = w;
-    s.last = names[w] + " 우승";
-    if (w === s.team) s.funds += 5000;
+    const ps = c.october;
+    do {
+      const r = ps.stage,
+        h = ps.seeds[r],
+        v = ps.challenger,
+        target = [4, 3, 3, 2][r];
+      const game = ps.high + ps.low - (r === 3 ? 1 : 0),
+        host = r === 3 || game < 2 || game >= (r === 0 ? 5 : 4);
+      if (r === 0 && !game)
+        for (const id of [h, v]) ps.baseline[id] = merit(ps.stats.clubs[id]);
+      advance(ps.stats, clubs, s.team, rng, extra, host ? [v, h] : [h, v]);
+      const box = ps.stats.box!,
+        [a, b] = box.lines.map((line) => line.runs.reduce((x, y) => x + y, 0));
+      // Game rule: a tied nine-inning game grants the series point to the higher seed.
+      const winner = a === b ? h : box.teams[a > b ? 0 : 1];
+      ps.games.push({ stage: r, box, winner });
+      if (winner === h) ps.high++;
+      else ps.low++;
+      s.last = `${stages[r]} ${game + 1}차전 · ${names[box.teams[0]]} ${a}:${b} ${names[box.teams[1]]}${a === b ? " · 동점 상위 시드 우선" : ""}`;
+      if (ps.high === target || ps.low === target) {
+        c.log.push(
+          `${stages[r]} · ${names[h]} ${ps.high}:${ps.low} ${names[v]}`,
+        );
+        if (!r) {
+          c.champ = winner;
+          const scores = merit(ps.stats.clubs[winner]).map(
+            (v, k) => v - ps.baseline[winner][k],
+          );
+          ps.mvp =
+            clubs[winner].players[scores.indexOf(Math.max(...scores))].name;
+          s.last = `${names[winner]} 우승 · 한국시리즈 MVP ${ps.mvp}`;
+          if (winner === s.team) s.funds += 5000;
+          break;
+        }
+        ps.challenger = winner;
+        ps.stage--;
+        ps.high = 0;
+        ps.low = 0;
+      }
+    } while (i !== 1);
     return;
   }
   if (type === "ticket") {

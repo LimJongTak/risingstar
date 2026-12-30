@@ -614,3 +614,47 @@ test("ID cards reject namesakes, preserve identity through merge and rename", ()
   const merged = play(c, "merge");
   assert.deepEqual(Object.values(merged.club!.cardIds), ["player0", "player0"]);
 });
+
+test("October: independent box scores, series progression, resume, MVP and single payout", () => {
+  const a = variedSeason();
+  let seed = 15;
+  const step = (s: Save, id: number) =>
+    apply(
+      s,
+      { type: "post", id, rev: s.rev },
+      () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+    );
+  let n = step(a, 1);
+  assert.equal(n.club!.october!.games.length, 1);
+  assert.throws(() => play(n, "next"));
+  assert.throws(() => play(s, "post"));
+  while (n.club!.champ < 0) {
+    assert.ok(n.club!.october!.games.length < 19);
+    n = step(JSON.parse(JSON.stringify(n)), 1);
+  }
+  const c = n.club!,
+    ps = c.october!;
+  assert.deepEqual(n.league, a.league);
+  assert.equal(c.log.length, 4);
+  assert.equal(ps.stats.round, ps.games.length);
+  assert.equal(ps.games.at(-1)!.winner, c.champ);
+  assert.ok(ps.mvp);
+  assert.equal(n.funds, a.funds + (c.champ === a.team ? 5000 : 0));
+  assert.throws(() => step(n, 1));
+  assert.equal(play(n, "next").club!.october, null);
+  for (const [id, club] of ps.stats.clubs.entries()) {
+    const games = ps.games.filter((g) => g.box.teams.includes(id));
+    assert.equal(
+      club.pitch.reduce((n, p) => n + p.gs, 0),
+      games.length,
+    );
+    assert.equal(
+      club.rf,
+      games
+        .flatMap((g) => g.box.lines[g.box.teams.indexOf(id)].runs)
+        .reduce((x, y) => x + y, 0),
+    );
+  }
+  seed = 15;
+  assert.deepEqual(step(a, 0).club!.october, ps);
+});
