@@ -953,3 +953,74 @@ body:has(.rs5) {
     }
   }
 }
+
+.def55 {
+  max-width: 630px;
+  margin: 24px auto;
+  background: #081b24;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid #426055;
+}
+.fieldTitle,
+.scout55 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+}
+.grass55 {
+  position: relative;
+  aspect-ratio: 400/370;
+  min-height: 310px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 50%, #104e42, #09212a);
+  border-radius: 12px;
+}
+.grass55 svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.rs5 .grass55 button {
+  position: absolute;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 4px 1px;
+  width: 27%;
+  max-width: 112px;
+  min-height: 46px;
+  background: #061721ec;
+  border: 1px solid #dfffff73;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px #0018;
+  color: #fff;
+  font-size: clamp(12px, 2vw, 16px);
+}
+.grass55 button b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grass55 button small {
+  font-size: 11px;
+  color: #bffadd;
+}
+.rs5 .def55 button[aria-pressed="true"] {
+  border-color: #ceff70;
+  color: #ceff70;
+  background: #202f18;
+  box-shadow: 0 0 14px #bcff604d;
+}
+.scout55 {
+  border-top: 1px solid #345862;
+  margin-top: 10px;
+}
+.scout55 span {
+  color: #cdff79;
+  font-size: 13px;
+}

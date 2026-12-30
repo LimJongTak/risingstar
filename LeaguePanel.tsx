@@ -1,3 +1,4 @@
+import { Defense } from "./Defense";
 import { Crest } from "./Stadium";
 import { useState } from "react";
 import { lineup, rosters, teams, type Save } from "./functions/game";
@@ -91,6 +92,7 @@ export function LeaguePanel({
           </button>
         </>
       )}
+      <Defense s={s} />{" "}
       <details>
         <summary style={{ cursor: "pointer", padding: "12px 0" }}>
           타순 · 선발 로테이션 편성{" "}

@@ -133,6 +133,15 @@ try {
     .click();
   await page.getByRole("table", { name: "이닝별 전광판" }).waitFor();
   await navigate("league");
+  const field = page.locator(".grass55 button");
+  assert.equal(await field.count(), 9);
+  await field.first().click();
+  await page.locator(".scout55").getByText(/포수/).waitFor();
+  await page.locator(".def55>button").click();
+  await page
+    .locator(".scout55")
+    .getByText(/지명타자/)
+    .waitFor();
   assert.equal(
     await page.locator(".scrollLeague tbody .rankClub img").count(),
     10,
