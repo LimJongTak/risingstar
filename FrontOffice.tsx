@@ -1,6 +1,6 @@
 import { Ceremony } from "./Winter";
 import { hallOfFame } from "./functions/awards";
-import { archive } from "./functions/front";
+import { archive, cardFits } from "./functions/front";
 import { useState } from "react";
 import { type Save, teams, rosters } from "./functions/game";
 import { quote, bonuses, type Archive } from "./functions/front";
@@ -45,8 +45,8 @@ export default function FrontOffice({
           실전 카드 · 팀 컬러 {count}/3 {count >= 3 ? "활성" : ""}
         </summary>
         <p>
-          같은 이름의 선수에게 장착하세요. 자팀 카드 3장부터 전원 +1 · 강화
-          2단계마다 +1
+          선수 ID 일치 시 장착 · ID 없는 카드는 1군 내 이름이 유일해야 합니다.
+          자팀 카드 3장부터 전원 +1 · 강화 2단계마다 +1
         </p>
         {s.players.map((p, i) => (
           <label key={i}>
@@ -58,7 +58,7 @@ export default function FrontOffice({
             >
               <option value="">미장착</option>
               {keys
-                .filter((k) => k.endsWith(" " + p.name))
+                .filter((k) => cardFits(s, i, k))
                 .map((k) => (
                   <option
                     key={k}

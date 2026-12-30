@@ -16,10 +16,22 @@ export function archive(s: Save, clubs: Save[]) {
   };
 }
 export type Archive = ReturnType<typeof archive>;
+export function cardFits(s: Save, i: number, k: string) {
+  const p = s.players[i];
+  if (!p || !s.club?.cards[k]) return false;
+  const id = s.club.cardIds?.[k];
+  if (id) return p.playerId === id;
+  return (
+    k.endsWith(" " + p.name) &&
+    s.players.filter((x) => k.endsWith(" " + x.name)).length === 1
+  );
+}
 export function bonuses(s: Save, names: string[]) {
   const c = s.club,
     active = c?.equipped ?? {},
-    keys = Object.values(active);
+    keys = Object.entries(active)
+      .filter(([i, k]) => cardFits(s, +i, k))
+      .map(([, k]) => k);
   const color =
     keys.filter((k) => k.includes(" · " + names[s.team] + " ")).length >= 3
       ? 1
@@ -28,7 +40,7 @@ export function bonuses(s: Save, names: string[]) {
     const k = active[i];
     return (
       color +
-      (k && c?.cards[k]
+      (k && c?.cards[k] && cardFits(s, i, k)
         ? (k.includes(" MVP ") ? 3 : k.includes(" 올스타 ") ? 2 : 1) +
           Math.floor((c.levels?.[k] ?? 0) / 2)
         : 0)

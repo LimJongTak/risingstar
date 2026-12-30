@@ -33,6 +33,7 @@ export function CareerPanel({
     [j, J] = useState(0),
     [tab, T] = useState(0),
     [guard, G] = useState(false),
+    [collection, setCollection] = useState(-1),
     [deal, setDeal] = useState(0);
   const c = s.club ?? career(),
     p = s.players[i],
@@ -283,9 +284,35 @@ export function CareerPanel({
               한도 500종.
             </p>
             <div className="grid">
+              <details>
+                <summary>
+                  시즌 카드 도감 · {Object.keys(c.cards).length} / 500종
+                </summary>
+                <p>구단별 보유 종류 · 중복 제외</p>
+                {teams.map((team, id) => (
+                  <button
+                    key={team}
+                    aria-pressed={collection === id}
+                    onClick={() => setCollection(id)}
+                  >
+                    {team} ·{" "}
+                    {
+                      Object.keys(c.cards).filter((k) =>
+                        k.includes(" · " + team + " "),
+                      ).length
+                    }
+                  </button>
+                ))}
+                <button onClick={() => setCollection(-1)}>전체 보기</button>
+              </details>
               {Object.keys(c.cards)
                 .sort()
                 .map((k, id) => {
+                  if (
+                    collection >= 0 &&
+                    !k.includes(" · " + teams[collection] + " ")
+                  )
+                    return null;
                   const lvl = c.levels?.[k] ?? 0,
                     v = c.cards[k],
                     mvp = k.includes(" MVP ");

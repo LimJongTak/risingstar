@@ -593,3 +593,24 @@ test("repeat pulls trigger a new reveal even for identical results", () => {
   assert.equal(b.club!.packRev, b.rev);
   assert.notEqual(a.club!.packRev, b.club!.packRev);
 });
+
+test("ID cards reject namesakes, preserve identity through merge and rename", () => {
+  const a: Save = structuredClone(s);
+  a.funds = 10000;
+  a.players[0].playerId = "player0";
+  a.players[1].name = a.players[0].name;
+  a.players[1].playerId = "player1";
+  const n = apply(a, { type: "pack10", rev: a.rev }, () => 0.0001);
+  assert.throws(() => play(n, "equip", 1, 0));
+  n.players[0].name = "새이름";
+  const e = play(n, "equip", 0, 0);
+  assert.equal(bonuses(e, teams)[0], 3);
+  e.players[0].playerId = "wrong";
+  assert.equal(bonuses(e, teams)[0], 0);
+  let draw = 0;
+  const c = apply(a, { type: "pack10", rev: a.rev }, () =>
+    draw++ % 3 === 0 ? 0.99 : 0,
+  );
+  const merged = play(c, "merge");
+  assert.deepEqual(Object.values(merged.club!.cardIds), ["player0", "player0"]);
+});

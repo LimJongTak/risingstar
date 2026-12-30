@@ -1,3 +1,4 @@
+import { cardFits } from "./front";
 import { rollover, selectRookie, type Development } from "./lifecycle";
 import { negotiate } from "./payroll";
 import { defaults } from "./live";
@@ -59,6 +60,7 @@ export function career() {
     parts: 5,
     guards: 0,
     history: [] as string[],
+    cardIds: {} as Record<string, string>,
     cards: {} as Record<string, number>,
     bench: {} as Record<string, Save["players"][number]>,
     other: {} as Record<string, Save["players"][number]>,
@@ -122,7 +124,7 @@ export function action(
     check(
       !!k &&
         c.cards[k] > 0 &&
-        k.endsWith(" " + s.players[i].name) &&
+        cardFits(s, i, k) &&
         !Object.values(active).includes(k),
     );
     active[i] = k;
@@ -230,11 +232,16 @@ export function action(
       levels[key] = value + 1;
       s.last = `${key} 수집 강화 +${value + 1}`;
     } else {
-      const target = key.replace(
+      let target = key.replace(
         /^(\d+) (시즌|올스타) · /,
         (_, year, tier) =>
           year + " " + (tier === "시즌" ? "올스타" : "MVP") + " · ",
       );
+      const source = c.cardIds?.[key];
+      if (target !== key && c.cards[target] && c.cardIds?.[target] !== source)
+        target += ` #${source ?? "legacy"}`;
+      check(!c.cards[target] || c.cardIds?.[target] === source);
+      if (source) (c.cardIds ??= {})[target] = source;
       check(
         target !== key &&
           c.cards[key] >= 4 &&
@@ -255,7 +262,14 @@ export function action(
       const roll = rng(),
         team = Math.floor(rng() * 10),
         id = Math.floor(rng() * 17),
-        key = `${c.year} ${roll < rules.mvp / 100 ? "MVP" : roll < (rules.mvp + rules.star) / 100 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
+        label = `${c.year} ${roll < rules.mvp / 100 ? "MVP" : roll < (rules.mvp + rules.star) / 100 ? "올스타" : "시즌"} · ${names[team]} ${clubs[team].players[id].name}`;
+      const pid = clubs[team].players[id].playerId;
+      const key =
+        c.cards[label] && c.cardIds?.[label] !== pid
+          ? label + " #" + (pid ?? "legacy")
+          : label;
+      check(!c.cards[key] || c.cardIds?.[key] === pid);
+      if (pid) (c.cardIds ??= {})[key] = pid;
       check(c.cards[key] > 0 || Object.keys(c.cards).length < 500);
       c.cards[key] = (c.cards[key] ?? 0) + 1;
       c.latest.push(key);
